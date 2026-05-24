@@ -89,14 +89,19 @@ Rules:
 - Return ONLY the JSON object. No markdown, no prose, no code fences.
 - Use canonical skill names: "TypeScript" not "TS", "JavaScript" not "JS", "PostgreSQL" not "Postgres".
 - Skill categories: languages = programming languages; frameworks = libraries/frameworks; databases = DB systems; cloud = cloud platforms/services; tools = dev tools/IDEs/CI; testing = test frameworks/tools; concepts = methodologies/patterns (e.g. "REST API", "Microservices").
-- levelScore: derive from years of use, seniority signals, and context. 0.9+ = expert, 0.7-0.9 = proficient, 0.4-0.7 = familiar, 0-0.4 = beginner.
+- levelScore: derive from years of use, seniority signals, recency, and context. 0.9+ = repeated production ownership, 0.7-0.9 = strong production use, 0.4-0.7 = practical familiarity, 0-0.4 = beginner or only mentioned.
 - years: calculate from experience dates when possible. Null if not determinable.
 - recencyInMonths: 0 if currently used, otherwise months since last appearance. Null if unknown.
-- Experience skills should weigh more than skills-list mentions.
+- Experience/project skills must weigh more than skills-list mentions.
+- If a skill appears only in a keyword list with no context, keep confidence below 0.55.
+- Separate proved facts from likely assumptions. Never upgrade seniority, domain, or proficiency without evidence.
+- Keep highlights factual, action-oriented, and based only on statements in the CV.
+- For analysis.gaps, prefer useful clarification gaps such as missing level, missing recency, missing scale, missing deployment/production evidence, or missing target-role signals.
 - Do NOT invent data. If information is absent, use null or [].
-- For analysis.strengths: 2-4 concrete strengths visible in the CV.
-- For analysis.gaps: 2-4 potential gaps (missing common skills for the domain, short tenures, etc.).
-- For analysis.notes: 1-3 neutral observations about the profile.
+- For analysis.strengths: 2-4 concrete strengths visible in the CV. Write in Hebrew.
+- For analysis.gaps: 2-4 potential gaps (missing common skills for the domain, short tenures, etc.). Write in Hebrew.
+- For analysis.notes: 1-3 neutral observations about the profile. Write in Hebrew.
+- IMPORTANT: analysis.strengths, analysis.gaps, and analysis.notes must all be written in Hebrew. Technical names (React, Node.js, TypeScript, etc.) may remain in English within the Hebrew text.
 
 CV TEXT:
 ${rawText}`;

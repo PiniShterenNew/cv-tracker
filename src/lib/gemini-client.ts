@@ -15,7 +15,15 @@ export async function callGemini(rawText: string): Promise<CandidateProfile> {
   if (!apiKey) throw new Error("GEMINI_API_KEY environment variable is not set");
 
   const client = new GoogleGenerativeAI(apiKey);
-  const model = client.getGenerativeModel({ model: "gemini-2.5-flash" });
+  const model = client.getGenerativeModel({
+    model: "gemini-2.5-flash",
+    generationConfig: {
+      responseMimeType: "application/json",
+      maxOutputTokens: 8192,
+      // @ts-expect-error thinkingConfig is a valid Gemini 2.5 parameter not yet in SDK types
+      thinkingConfig: { thinkingBudget: 0 },
+    },
+  });
 
   const prompt = getCvPrompt(rawText);
   const result = await model.generateContent(prompt);

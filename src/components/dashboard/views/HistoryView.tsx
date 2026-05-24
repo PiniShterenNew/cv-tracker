@@ -1,20 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {
-  BriefcaseBusiness,
-  Calendar,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  ExternalLink,
-  FileText,
-  FileJson,
-  History as HistoryIcon,
-  MapPin,
-  RotateCcw,
-  Trash2,
-} from "lucide-react";
 import { useDashboard } from "@/lib/dashboard-context";
 import {
   exportHistoryEntryAsCsv,
@@ -25,79 +11,27 @@ import { downloadProfilePdf } from "@/lib/resume-export";
 
 function workplaceLabel(workplace: string): string {
   if (workplace === "remote") return "רימוט";
-  if (workplace === "hybrid") return "הייבריד";
+  if (workplace === "hybrid") return "היברידי";
   if (workplace === "office") return "מהמשרד";
   return "הכול";
 }
 
-function scoreTone(score: number): string {
-  if (score >= 0.8) return "border-green-500/30 bg-green-500/10 text-green-300";
-  if (score >= 0.6) return "border-yellow-500/30 bg-yellow-500/10 text-yellow-300";
-  return "border-red-500/30 bg-red-500/10 text-red-300";
+function scoreColor(score: number) {
+  if (score >= 0.8) return "bg-secondary-fixed/20 text-secondary border border-secondary/30";
+  if (score >= 0.6) return "bg-surface-container-high text-on-surface-variant border border-outline-variant";
+  return "bg-error-container/20 text-error border border-error/20";
+}
+
+function requirementTone(status: SearchHistoryEntry["topJobs"][number]["fit"]["requirements"][number]["status"]) {
+  if (status === "match") return "bg-secondary-fixed/10 text-secondary border border-secondary/20";
+  if (status === "partial") return "bg-surface-container-high text-on-surface-variant border border-outline-variant";
+  return "bg-error-container/20 text-error border border-error/20";
 }
 
 function requirementLabel(status: SearchHistoryEntry["topJobs"][number]["fit"]["requirements"][number]["status"]): string {
   if (status === "match") return "מתאים";
   if (status === "partial") return "חלקי";
   return "פער";
-}
-
-function requirementTone(status: SearchHistoryEntry["topJobs"][number]["fit"]["requirements"][number]["status"]): string {
-  if (status === "match") return "border-green-500/30 bg-green-500/10 text-green-300";
-  if (status === "partial") return "border-yellow-500/30 bg-yellow-500/10 text-yellow-300";
-  return "border-red-500/30 bg-red-500/10 text-red-300";
-}
-
-function JobFitSummary({ job }: { job: SearchHistoryEntry["topJobs"][number] }) {
-  return (
-    <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-      {job.fit.requirements.length > 0 && (
-        <div>
-          <p className="mb-2 text-xs font-semibold text-slate-500">דרישות מול הפרופיל</p>
-          <div className="flex flex-col gap-2">
-            {job.fit.requirements.map((item, index) => (
-              <div key={`${item.requirement}-${index}`} className="rounded-md border border-white/10 p-2">
-                <div className="flex flex-col gap-1 md:flex-row md:items-start md:justify-between">
-                  <p className="text-xs font-medium text-white">{item.requirement}</p>
-                  <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-bold ${requirementTone(item.status)}`}>
-                    {requirementLabel(item.status)}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-5 text-slate-400">{item.evidence}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <MiniList title="חוזקות" items={job.fit.strengths} />
-        <MiniList title="פערים" items={job.fit.gaps} />
-      </div>
-      {job.fit.recommendations.length > 0 && (
-        <MiniList title="שיפורים להגשה" items={job.fit.recommendations} />
-      )}
-    </div>
-  );
-}
-
-function MiniList({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div>
-      <p className="mb-1.5 text-xs font-semibold text-slate-500">{title}</p>
-      {items.length > 0 ? (
-        <ul className="flex flex-col gap-1">
-          {items.map((item, index) => (
-            <li key={`${item}-${index}`} className="text-xs leading-5 text-slate-300">
-              {item}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-xs text-slate-500">אין פריטים.</p>
-      )}
-    </div>
-  );
 }
 
 export default function HistoryView() {
@@ -107,44 +41,33 @@ export default function HistoryView() {
   const [confirmingClear, setConfirmingClear] = useState(false);
 
   const handleRerun = (entry: SearchHistoryEntry) => {
-    requestRerun({
-      searchOptions: entry.searchOptions,
-      selection: entry.selectionSnapshot,
-    });
+    requestRerun({ searchOptions: entry.searchOptions, selection: entry.selectionSnapshot });
     setView("search");
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div className="flex flex-col gap-stack-lg">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-stack-md">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-white">
-            <HistoryIcon className="h-5 w-5 text-green-400" />
-            היסטוריית חיפושים
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            עד 20 חיפושים אחרונים. הריצו מחדש, ייצאו ל-CSV/JSON, או נקו את הרשימה.
-          </p>
+          <h1 className="font-display text-h1 text-on-surface mb-stack-sm">Search History</h1>
+          <p className="text-body-md text-on-surface-variant">עד 20 חיפושים אחרונים. הריצו מחדש, ייצאו ל-CSV/JSON, או נקו את הרשימה.</p>
         </div>
-
         {history.length > 0 && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-stack-sm">
             {confirmingClear ? (
               <>
                 <button
                   type="button"
-                  onClick={() => {
-                    clearHistory();
-                    setConfirmingClear(false);
-                  }}
-                  className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-300 hover:bg-red-500/20"
+                  onClick={() => { clearHistory(); setConfirmingClear(false); }}
+                  className="flex items-center gap-2 border border-error/40 text-error px-4 py-2 rounded-xl text-body-sm hover:bg-error-container/30 transition-colors"
                 >
                   אישור מחיקה
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmingClear(false)}
-                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-400 hover:text-white"
+                  className="flex items-center gap-2 border border-outline-variant text-on-surface-variant px-4 py-2 rounded-xl text-body-sm hover:bg-surface-container transition-colors"
                 >
                   ביטול
                 </button>
@@ -153,221 +76,242 @@ export default function HistoryView() {
               <button
                 type="button"
                 onClick={() => setConfirmingClear(true)}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-300 hover:border-red-500/30 hover:text-red-300"
+                className="flex items-center gap-2 border border-outline text-on-surface px-4 py-2 rounded-xl text-body-sm hover:bg-surface-container transition-colors"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <span className="material-symbols-outlined text-[18px]">delete_sweep</span>
                 נקה הכל
               </button>
             )}
           </div>
         )}
-      </header>
+      </div>
 
+      {/* Empty state */}
       {history.length === 0 ? (
-        <div className="glass rounded-lg p-8 text-center text-sm text-slate-300">
-          <HistoryIcon className="mx-auto h-8 w-8 text-slate-600" />
-          <p className="mt-3">לא הרצת עדיין חיפוש. כל חיפוש שיסתיים יישמר כאן אוטומטית.</p>
+        <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-16 text-center">
+          <div className="w-16 h-16 rounded-xl bg-surface-container flex items-center justify-center mx-auto mb-stack-md">
+            <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: "32px" }}>history</span>
+          </div>
+          <p className="text-body-md text-on-surface-variant mb-stack-md">
+            לא הרצת עדיין חיפוש. כל חיפוש שיסתיים יישמר כאן אוטומטית.
+          </p>
           <button
             type="button"
             onClick={() => setView("search")}
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2 text-sm font-semibold text-black hover:bg-green-400"
+            className="inline-flex items-center gap-2 bg-primary-container text-on-primary px-6 py-2.5 rounded-lg text-body-md hover:bg-surface-tint transition-colors"
           >
+            <span className="material-symbols-outlined text-[18px]">search</span>
             הרץ חיפוש ראשון
           </button>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-stack-md">
           {history.map((entry) => {
             const isExpanded = expanded === entry.id;
             const date = new Date(entry.createdAt).toLocaleString("he-IL", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
+              day: "2-digit", month: "2-digit", year: "numeric",
+              hour: "2-digit", minute: "2-digit",
             });
+
             return (
-              <article
+              <div
                 key={entry.id}
-                className="glass flex flex-col gap-3 rounded-lg p-5"
+                className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-shadow"
               >
-                <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" />
+                {/* Summary Header */}
+                <div className="p-gutter border-b border-outline-variant bg-surface-bright flex flex-col md:flex-row justify-between items-start md:items-center gap-stack-md">
+                  <div className="flex flex-col gap-stack-sm">
+                    <div className="flex items-center gap-stack-sm flex-wrap">
+                      <span className="font-display text-h3 text-on-surface">
+                        {entry.topJobs.slice(0, 3).map((j) => j.title).join(", ") || entry.searchOptions.location}
+                      </span>
+                      <span className="bg-secondary-fixed/20 text-secondary border border-secondary/30 px-2 py-1 rounded-full text-label-caps flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+                        AI Matched
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-gutter text-on-surface-variant text-metadata flex-wrap">
+                      <span className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[16px]">calendar_today</span>
                         {date}
                       </span>
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5" />
+                      <span className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[16px]">location_on</span>
                         {entry.searchOptions.location}
                       </span>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5">
+                      <span className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[16px]">work</span>
                         {workplaceLabel(entry.searchOptions.workplace)}
                       </span>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5">
-                        עד {entry.searchOptions.limit}
+                      <span className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[16px]">bar_chart</span>
+                        {entry.stats.matched} מתוך {entry.stats.fetched}
                       </span>
                     </div>
-
-                    <div className="mt-2 flex flex-wrap items-baseline gap-3">
-                      <p className="text-base font-semibold text-white">
-                        {entry.stats.matched} משרות עברו AI
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        מתוך {entry.stats.fetched} שנשלפו · {entry.topJobs.length} בראש
-                      </p>
-                    </div>
-
-                    {entry.topJobs.length > 0 && (
-                      <p className="mt-2 line-clamp-2 text-sm text-slate-400">
-                        {entry.topJobs
-                          .slice(0, 3)
-                          .map((job) => `${job.title} @ ${job.company}`)
-                          .join(" · ")}
-                      </p>
-                    )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  {/* Actions */}
+                  <div className="flex items-center gap-stack-sm w-full md:w-auto justify-end flex-wrap">
+                    <button
+                      type="button"
+                      title="ייצא ל-CSV"
+                      onClick={() => exportHistoryEntryAsCsv(entry)}
+                      className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">download</span>
+                    </button>
+                    <button
+                      type="button"
+                      title="ייצא ל-JSON"
+                      onClick={() => exportHistoryEntryAsJson(entry)}
+                      className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">data_object</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleRerun(entry)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-green-500 px-3 py-2 text-xs font-semibold text-black hover:bg-green-400"
+                      className="flex items-center gap-2 bg-transparent border border-primary text-primary px-4 py-2 rounded-xl text-body-sm hover:bg-primary/5 transition-colors"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      הרץ מחדש
+                      <span className="material-symbols-outlined text-[18px]">refresh</span>
+                      Rerun
                     </button>
                     <button
                       type="button"
-                      onClick={() => exportHistoryEntryAsCsv(entry)}
-                      title="ייצא ל-CSV"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-300 hover:border-white/20 hover:text-white"
+                      title="מחק"
+                      onClick={() => removeHistory(entry.id)}
+                      className="p-2 text-on-surface-variant hover:text-error hover:bg-error-container/30 rounded-lg transition-colors"
                     >
-                      <Download className="h-3.5 w-3.5" />
-                      CSV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => exportHistoryEntryAsJson(entry)}
-                      title="ייצא ל-JSON"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-300 hover:border-white/20 hover:text-white"
-                    >
-                      <FileJson className="h-3.5 w-3.5" />
-                      JSON
+                      <span className="material-symbols-outlined text-[20px]">delete</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setExpanded(isExpanded ? null : entry.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-300 hover:border-white/20 hover:text-white"
+                      className="p-2 text-on-surface-variant hover:bg-surface-container rounded-lg transition-colors"
                     >
-                      {isExpanded ? (
-                        <ChevronUp className="h-3.5 w-3.5" />
-                      ) : (
-                        <ChevronDown className="h-3.5 w-3.5" />
-                      )}
-                      {isExpanded ? "סגור" : "הצג"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeHistory(entry.id)}
-                      title="מחק רשומה"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-400 hover:border-red-500/30 hover:text-red-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <span className="material-symbols-outlined text-[20px]">{isExpanded ? "expand_less" : "expand_more"}</span>
                     </button>
                   </div>
                 </div>
 
+                {/* Expanded content */}
                 {isExpanded && (
-                  <div className="border-t border-white/5 pt-3">
+                  <div className="p-gutter bg-surface-container-lowest">
+                    {/* Search keywords */}
                     {entry.searchPlan.keywords.length > 0 && (
-                      <div className="mb-3">
-                        <p className="mb-1.5 text-xs font-semibold text-slate-500">
-                          מילות חיפוש ל-Apify
-                        </p>
+                      <div className="mb-stack-md">
+                        <p className="text-metadata text-on-surface-variant mb-2 uppercase tracking-wider">מילות חיפוש</p>
                         <div className="flex flex-wrap gap-2">
                           {entry.searchPlan.keywords.map((kw) => (
-                            <span
-                              key={kw}
-                              className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-xs text-slate-300"
-                            >
-                              {kw}
-                            </span>
+                            <span key={kw} className="px-3 py-1 bg-secondary-fixed/10 text-secondary border border-secondary/20 rounded-full text-metadata">{kw}</span>
                           ))}
                         </div>
                       </div>
                     )}
 
-                    <div className="flex flex-col gap-2">
-                      {entry.topJobs.map((job) => (
-                        <div
-                          key={`${entry.id}-${job.url}-${job.rank}`}
-                          className="rounded-lg border border-white/10 bg-black/15 p-3"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-start gap-2">
-                              <BriefcaseBusiness className="mt-0.5 h-4 w-4 shrink-0 text-green-400" />
-                              <div>
-                                <p className="text-sm font-semibold text-white">
-                                  {job.title}
-                                </p>
-                                <p className="text-xs text-slate-400">
-                                  {job.company}
-                                  {job.location ? ` · ${job.location}` : ""}
-                                </p>
+                    {/* Top jobs */}
+                    <p className="text-metadata text-on-surface-variant mb-stack-md uppercase tracking-wider">Top Matches</p>
+                    <div className="flex flex-col gap-stack-md">
+                      {entry.topJobs.map((job) => {
+                        const jobKey = `${entry.id}-${job.url}-${job.rank}`;
+                        const jobExpanded = expandedJob === jobKey;
+                        const pct = Math.round(job.score * 100);
+                        return (
+                          <div
+                            key={jobKey}
+                            className="border border-outline-variant rounded-lg p-stack-md hover:border-primary/30 transition-colors bg-surface"
+                          >
+                            <div className="flex items-start justify-between gap-stack-md">
+                              <div className="flex items-start gap-stack-sm">
+                                <div className="w-9 h-9 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary">
+                                  <span className="material-symbols-outlined text-[18px]">work</span>
+                                </div>
+                                <div>
+                                  <p className="font-display text-h3 text-on-surface">{job.title}</p>
+                                  <p className="text-body-sm text-on-surface-variant">{job.company}{job.location ? ` · ${job.location}` : ""}</p>
+                                </div>
                               </div>
+                              <span className={`px-3 py-1 rounded-full text-metadata font-bold shrink-0 ${scoreColor(job.score)}`}>{pct}%</span>
                             </div>
-                            <div
-                              className={`rounded-md border px-2 py-0.5 text-xs font-bold ${scoreTone(job.score)}`}
-                            >
-                              {Math.round(job.score * 100)}%
-                            </div>
-                          </div>
-                          <p className="mt-1.5 text-xs leading-5 text-slate-400">
-                            {job.reason}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const key = `${entry.id}-${job.url}-${job.rank}`;
-                                setExpandedJob(expandedJob === key ? null : key);
-                              }}
-                              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs text-slate-300 hover:border-green-500/30 hover:text-green-300"
-                            >
-                              <FileText className="h-3 w-3" />
-                              פירוט
-                            </button>
-                            {session && (
+                            <p className="text-body-sm text-on-surface-variant mt-stack-sm">{job.reason}</p>
+                            <div className="flex flex-wrap gap-2 mt-stack-sm">
                               <button
                                 type="button"
-                                onClick={() => downloadProfilePdf(session.profile, job)}
-                                className="inline-flex items-center gap-1 rounded-md bg-green-500 px-2 py-1 text-xs font-semibold text-black hover:bg-green-400"
+                                onClick={() => setExpandedJob(jobExpanded ? null : jobKey)}
+                                className="flex items-center gap-1 border border-outline-variant text-on-surface-variant px-3 py-1.5 rounded-lg text-body-sm hover:border-primary/50 transition-colors"
                               >
-                                <Download className="h-3 w-3" />
-                                CV מותאם
+                                <span className="material-symbols-outlined text-[16px]">description</span>
+                                פירוט
                               </button>
-                            )}
-                            <a
-                              href={job.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-medium text-green-400 hover:text-green-300"
-                            >
-                              פתח משרה <ExternalLink className="h-3 w-3" />
-                            </a>
-                          </div>
+                              {session && (
+                                <button
+                                  type="button"
+                                  onClick={() => downloadProfilePdf(session.profile, job)}
+                                  className="flex items-center gap-1 bg-[#10b981] text-white px-3 py-1.5 rounded-lg text-body-sm hover:bg-[#059669] transition-colors"
+                                >
+                                  <span className="material-symbols-outlined text-[16px]">auto_awesome</span>
+                                  CV מותאם
+                                </button>
+                              )}
+                              <a
+                                href={job.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center gap-1 border border-outline-variant text-on-surface-variant px-3 py-1.5 rounded-lg text-body-sm hover:bg-surface-container transition-colors"
+                              >
+                                <span className="material-symbols-outlined text-[16px]">open_in_new</span>
+                                פתח
+                              </a>
+                            </div>
 
-                          {expandedJob === `${entry.id}-${job.url}-${job.rank}` && (
-                            <JobFitSummary job={job} />
-                          )}
-                        </div>
-                      ))}
+                            {/* Expanded job detail */}
+                            {jobExpanded && (
+                              <div className="mt-stack-md border-t border-outline-variant pt-stack-md">
+                                {job.fit.requirements.length > 0 && (
+                                  <div className="mb-stack-md">
+                                    <p className="text-metadata text-on-surface-variant mb-2 font-bold">דרישות מול הפרופיל</p>
+                                    <div className="flex flex-col gap-2">
+                                      {job.fit.requirements.map((item, i) => (
+                                        <div key={`${item.requirement}-${i}`} className="border border-outline-variant rounded-lg p-stack-sm bg-surface-container-low">
+                                          <div className="flex items-start justify-between gap-2">
+                                            <p className="text-body-sm font-medium text-on-surface">{item.requirement}</p>
+                                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-metadata font-bold ${requirementTone(item.status)}`}>
+                                              {requirementLabel(item.status)}
+                                            </span>
+                                          </div>
+                                          <p className="text-metadata text-on-surface-variant mt-1">{item.evidence}</p>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
+                                  {job.fit.strengths.length > 0 && (
+                                    <div>
+                                      <p className="text-metadata font-bold text-secondary mb-1">חוזקות</p>
+                                      <ul className="flex flex-col gap-1">
+                                        {job.fit.strengths.map((s, i) => <li key={i} className="text-body-sm text-on-surface-variant">{s}</li>)}
+                                      </ul>
+                                    </div>
+                                  )}
+                                  {job.fit.gaps.length > 0 && (
+                                    <div>
+                                      <p className="text-metadata font-bold text-tertiary mb-1">פערים</p>
+                                      <ul className="flex flex-col gap-1">
+                                        {job.fit.gaps.map((g, i) => <li key={i} className="text-body-sm text-on-surface-variant">{g}</li>)}
+                                      </ul>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
-              </article>
+              </div>
             );
           })}
         </div>

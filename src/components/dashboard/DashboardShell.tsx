@@ -11,33 +11,59 @@ function DashboardBody() {
 
   if (!session) {
     return (
-      <main className="min-h-screen px-4 py-10">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
-          <header className="flex items-center gap-4 border-b border-white/10 pb-6">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-green-500/20 bg-green-500/10">
-              <span className="text-xl">✦</span>
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-white">CV Tracker</h1>
-              <p className="mt-1 text-sm text-slate-400">
-                העלאה אחת, פרופיל מועמד, פערים וחיפוש משרות עם Apify ו-AI.
-              </p>
-            </div>
+      <main
+        className="bg-dot-pattern min-h-screen flex flex-col items-center justify-center p-4 md:p-10"
+        dir="rtl"
+      >
+        <div className="w-full max-w-4xl mx-auto flex flex-col items-center gap-8">
+          {/* Header */}
+          <header className="text-center flex flex-col items-center gap-2 max-w-2xl">
+            <h1 className="font-display text-display text-primary">
+              העלה את קורות החיים שלך לניתוח AI מתקדם
+            </h1>
+            <p className="text-body-lg text-on-surface-variant">
+              אנחנו ננתח את הכישורים שלך ונמצא עבורך את המשרות המתאימות ביותר
+            </p>
           </header>
 
-          <section className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div className="flex flex-col gap-4">
-              <p className="text-sm font-semibold text-green-400">שלב ראשון</p>
-              <h2 className="text-4xl font-bold tracking-tight text-white">
-                מתחילים מקורות החיים שלך
-              </h2>
-              <p className="max-w-xl text-base leading-8 text-slate-400">
-                המשתמש מעלה קובץ, המערכת מחלצת ממנו טקסט, שולחת אותו ל-AI, ומחזירה פרופיל מסודר
-                שנשמר להמשך העבודה.
-              </p>
-            </div>
-            <CvUpload onSuccess={saveSession} />
-          </section>
+          {/* Upload Zone */}
+          <CvUpload onSuccess={saveSession} />
+
+          {/* 3-Step Cards */}
+          <div className="w-full flex flex-col md:flex-row justify-center gap-6 mt-4 relative">
+            {[
+              { icon: "document_scanner", title: "חילוץ נתונים", desc: "המרת הטקסט לפורמט קריא" },
+              { icon: "psychology", title: "ניתוח כישורים", desc: "זיהוי חוזקות וניסיון", ai: true },
+              { icon: "handshake", title: "התאמת משרות", desc: "מציאת ההזדמנויות הטובות ביותר" },
+            ].map((step) => (
+              <div
+                key={step.icon}
+                className="flex-1 bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col items-center text-center gap-2 relative z-10"
+                style={{ boxShadow: "0 4px 12px rgba(6,78,59,0.04)" }}
+              >
+                {step.ai && (
+                  <div className="absolute -top-1 -right-1">
+                    <span className="material-symbols-outlined text-secondary-fixed-dim" style={{ fontVariationSettings: "'FILL' 1" }}>
+                      auto_awesome
+                    </span>
+                  </div>
+                )}
+                <div className="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-secondary mb-1">
+                  <span className="material-symbols-outlined">{step.icon}</span>
+                </div>
+                <h3 className="font-display text-h3 text-primary">{step.title}</h3>
+                <p className="text-body-sm text-on-surface-variant">{step.desc}</p>
+              </div>
+            ))}
+            {/* connecting line desktop */}
+            <div className="hidden md:block absolute top-1/2 left-0 right-0 h-px bg-outline-variant -z-0 -translate-y-1/2 mx-8" />
+          </div>
+
+          {/* Security Badge */}
+          <div className="flex items-center gap-2 bg-surface-container-low border border-outline-variant rounded-full py-2 px-6 text-on-surface-variant">
+            <span className="material-symbols-outlined text-secondary text-[18px]">lock</span>
+            <span className="text-metadata">המידע שלך מאובטח ונשמר מקומית בלבד</span>
+          </div>
         </div>
       </main>
     );

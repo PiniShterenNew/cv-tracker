@@ -10,21 +10,68 @@ function stripCodeFences(text: string): string {
     .trim();
 }
 
-function getModel() {
+function getModel(maxOutputTokens = 4096) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY environment variable is not set");
 
-  return new GoogleGenerativeAI(apiKey).getGenerativeModel({ model: "gemini-2.5-flash" });
+  return new GoogleGenerativeAI(apiKey).getGenerativeModel({
+    model: "gemini-2.5-flash",
+    generationConfig: {
+      responseMimeType: "application/json",
+      maxOutputTokens,
+      // @ts-expect-error thinkingConfig is a valid Gemini 2.5 parameter not yet in SDK types
+      thinkingConfig: { thinkingBudget: 0 },
+    },
+  });
 }
 
-async function generateJson(prompt: string): Promise<unknown> {
-  const result = await getModel().generateContent(prompt);
-  const cleaned = stripCodeFences(result.response.text());
+function repairTruncatedJson(text: string): string {
+  // Close any open string by appending a quote if needed
+  let s = text.trimEnd();
+  // Count unescaped quotes to detect open string
+  let inString = false;
+  let escaped = false;
+  for (const ch of s) {
+    if (escaped) { escaped = false; continue; }
+    if (ch === "\\") { escaped = true; continue; }
+    if (ch === '"') inString = !inString;
+  }
+  if (inString) s += '"';
+
+  // Close open arrays and objects
+  const stack: string[] = [];
+  inString = false;
+  escaped = false;
+  for (const ch of s) {
+    if (escaped) { escaped = false; continue; }
+    if (ch === "\\") { escaped = true; continue; }
+    if (ch === '"') { inString = !inString; continue; }
+    if (inString) continue;
+    if (ch === "{") stack.push("}");
+    else if (ch === "[") stack.push("]");
+    else if (ch === "}" || ch === "]") stack.pop();
+  }
+  // Remove trailing comma before closing
+  s = s.replace(/,\s*$/, "");
+  for (const closer of stack.reverse()) s += closer;
+  return s;
+}
+
+async function generateJson(prompt: string, maxOutputTokens = 4096): Promise<unknown> {
+  const result = await getModel(maxOutputTokens).generateContent(prompt);
+
+  const text = result.response.text();
+  const cleaned = stripCodeFences(text);
 
   try {
     return JSON.parse(cleaned) as unknown;
   } catch {
-    throw new Error(`Gemini returned invalid JSON:\n${cleaned.slice(0, 300)}`);
+    const repaired = repairTruncatedJson(cleaned);
+    try {
+      return JSON.parse(repaired) as unknown;
+    } catch {
+      throw new Error(`Gemini returned invalid JSON:\n${cleaned.slice(0, 300)}`);
+    }
   }
 }
 
@@ -65,7 +112,7 @@ function asFit(value: unknown, reason: string): MatchResult["fit"] {
       };
     })
     .filter((item): item is MatchResult["fit"]["requirements"][number] => Boolean(item))
-    .slice(0, 8);
+    .slice(0, 6);
 
   const fit = {
     requirements,
@@ -87,7 +134,7 @@ function asFit(value: unknown, reason: string): MatchResult["fit"] {
 }
 
 export async function analyzeCv(cvText: string): Promise<CvAnalysis> {
-  const parsed = await generateJson(`Analyze the CV text and return ONLY JSON with this schema:
+  const parsed = await generateJson(`Analyze the CV and return ONLY JSON matching this exact schema — no extra fields:
 {
   "skills": string[],
   "keywords": string[],
@@ -96,19 +143,24 @@ export async function analyzeCv(cvText: string): Promise<CvAnalysis> {
   "domains": string[]
 }
 
-Focus on job-search matching terms. Use canonical tech names. Prefer roles the candidate can credibly apply for now.
-Do not invent experience. Avoid broad or inflated roles that are not supported by the CV.
+Rules:
+- skills: up to 20 items. Canonical tech names only (TypeScript not TS). Proven by experience/projects.
+- keywords: up to 15 items. Concrete technologies, domain terms, role synonyms for job-board search.
+- targetRoles: up to 5 items. Search-ready titles the candidate can credibly apply for now.
+- seniority: single value based on years and signals in CV.
+- domains: up to 5 items. High-level areas (e.g. frontend, backend, devops).
+- Do not invent experience. Exclude weakly-implied technologies.
 
 CV:
-${cvText.slice(0, 16000)}`);
+${cvText.slice(0, 12000)}`, 4096);
 
   const record = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
   const seniority = record.seniority;
 
   return {
-    skills: asStringArray(record.skills).slice(0, 40),
-    keywords: asStringArray(record.keywords).slice(0, 30),
-    targetRoles: asStringArray(record.targetRoles).slice(0, 10),
+    skills: asStringArray(record.skills).slice(0, 20),
+    keywords: asStringArray(record.keywords).slice(0, 15),
+    targetRoles: asStringArray(record.targetRoles).slice(0, 5),
     seniority:
       seniority === "entry" ||
       seniority === "junior" ||
@@ -117,7 +169,7 @@ ${cvText.slice(0, 16000)}`);
       seniority === "lead"
         ? seniority
         : null,
-    domains: asStringArray(record.domains).slice(0, 10),
+    domains: asStringArray(record.domains).slice(0, 5),
   };
 }
 
@@ -137,7 +189,7 @@ export async function matchJob(job: Job, cvAnalysis: CvAnalysis, cvText: string)
   if (cached) return cached;
 
   const parsed = await generateJson(`You are a precise job matching engine.
-Return ONLY JSON:
+Return ONLY JSON — ALL text fields (reason, requirement, evidence, strengths, gaps, recommendations) MUST be written in Hebrew:
 {
   "score": number,
   "reason": string,
@@ -155,21 +207,25 @@ Return ONLY JSON:
   }
 }
 
+Language rule: Write ALL descriptive text in Hebrew. Only technical terms (TypeScript, React, Node.js, etc.) stay in English within the Hebrew text.
+
 Scoring rules:
-- score must be between 0 and 1.
-- 0.85-1.0: excellent match across role title, core requirements, seniority, and work mode/location if stated.
-- 0.70-0.84: good match with a few realistic gaps.
-- 0.55-0.69: possible match, but only if role and domain are clearly aligned.
-- below 0.55: role/domain/seniority mismatch, weak skill overlap, or not enough evidence.
+- score must be between 0 and 1. Be STRICT — most jobs should score below 0.80.
+- 0.80-1.0: STRONG match only. Candidate meets 75%+ of stated requirements with direct CV evidence. Role title, domain, seniority all align. Reserve this range for genuinely excellent fits.
+- 0.65-0.79: Reasonable match with clear gaps. Worth considering but not a top pick.
+- 0.50-0.64: Partial match — role or domain aligned but meaningful requirements missing.
+- below 0.50: Mismatch in role, domain, or seniority; weak skill overlap.
+- Gate rule: if 2+ must-have requirements are gaps → score must be below 0.65.
+- Gate rule: if role title or domain clearly mismatches → score must be below 0.55.
+- Seniority gate: use the seniority in the CV analysis (it may be overridden by the user). If seniority is entry/junior/mid and the job explicitly requires 5+ years experience, team leadership, or staff/principal/architect titles → score must be below 0.60. If seniority is senior/lead and the job targets junior/entry → score must be below 0.60.
+- Do NOT round up scores generously. When uncertain between two bands, choose the lower one.
 - Judge the candidate's actual target roles/domains from CV analysis. Do not assume frontend unless the CV says frontend.
 - Penalize management, sales, support, QA, data, DevOps, or unrelated domains unless the CV analysis explicitly supports them.
-- Penalize senior/staff/principal/lead roles when the CV analysis is entry/junior/mid.
-- A job title/domain mismatch must usually score below 0.55 even if a few technologies overlap.
-- Keep reason under 28 words and mention the strongest fit plus any notable gap.
-- Extract 4-8 concrete job requirements from the exact job description.
+- Keep reason under 28 words (in Hebrew) and mention the strongest fit plus any notable gap.
+- Extract 4-6 concrete job requirements from the exact job description.
 - Mark each requirement as match, partial, or gap using only evidence from the CV.
 - Strengths and gaps must be specific and directly tied to the job requirements.
-- Recommendations should be practical resume/application improvements for this role.
+- Recommendations should be honest, practical resume/application improvements for this role. Do not suggest adding skills the candidate has not claimed.
 
 CV analysis:
 ${JSON.stringify(cvAnalysis)}
@@ -182,8 +238,8 @@ ${JSON.stringify({
   title: job.title,
   company: job.company,
   location: job.location,
-  description: job.description.slice(0, 6000),
-})}`);
+  description: job.description.slice(0, 4000),
+})}`, 8192);
 
   const record = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
   const rawScore = typeof record.score === "number" ? record.score : 0;

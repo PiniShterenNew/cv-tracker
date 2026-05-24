@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CV Tracker - Job Search Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#ffdad5",
+                        "secondary-fixed": "#6ffbbe",
+                        "on-tertiary-fixed": "#380d08",
+                        "on-primary-fixed-variant": "#0b513d",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#6b342d",
+                        "secondary-container": "#6cf8bb",
+                        "tertiary-fixed-dim": "#ffb4a9",
+                        "surface-bright": "#f8faf6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed-variant": "#005236",
+                        "on-tertiary-container": "#ea9e93",
+                        "surface-variant": "#e1e3e0",
+                        "primary-container": "#064e3b",
+                        "on-surface-variant": "#404944",
+                        "on-tertiary": "#ffffff",
+                        "tertiary": "#4f1f19",
+                        "inverse-primary": "#95d3ba",
+                        "error-container": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed": "#002113",
+                        "surface-container-highest": "#e1e3e0",
+                        "on-surface": "#191c1b",
+                        "surface": "#f8faf6",
+                        "on-tertiary-fixed-variant": "#6e372f",
+                        "on-primary-container": "#80bea6",
+                        "outline-variant": "#bfc9c3",
+                        "inverse-on-surface": "#eff1ee",
+                        "on-secondary": "#ffffff",
+                        "primary": "#003527",
+                        "surface-tint": "#2b6954",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e7e9e5",
+                        "surface-container-low": "#f2f4f1",
+                        "on-primary-fixed": "#002117",
+                        "secondary-fixed-dim": "#4edea3",
+                        "surface-dim": "#d8dbd7",
+                        "secondary": "#006c49",
+                        "inverse-surface": "#2e312f",
+                        "on-background": "#191c1b",
+                        "on-error": "#ffffff",
+                        "on-secondary-container": "#00714d",
+                        "primary-fixed-dim": "#95d3ba",
+                        "primary-fixed": "#b0f0d6",
+                        "outline": "#707974",
+                        "surface-container": "#eceeeb",
+                        "background": "#f8faf6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "section-padding": "64px",
+                        "gutter": "24px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "h3": ["Manrope"],
+                        "body-sm": ["Hanken Grotesk"],
+                        "h2": ["Manrope"],
+                        "metadata": ["Hanken Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "h1": ["Manrope"],
+                        "label-caps": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "display": ["Manrope"],
+                        "h1-mobile": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "h3": ["18px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "h2": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "metadata": ["12px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "h1": ["32px", { "lineHeight": "1.25", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display": ["48px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "h1-mobile": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Hanken Grotesk', sans-serif; }
+        h1, h2, h3, .font-display { font-family: 'Manrope', sans-serif; }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .ai-glow {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex antialiased">
+<!-- SideNavBar -->
+<aside class="bg-surface dark:bg-inverse-surface text-primary dark:text-primary-fixed-dim font-body-md text-body-md docked left-0 h-screen w-64 border-r border-outline-variant dark:border-outline flat no shadows flex flex-col h-full py-stack-lg fixed right-0 z-50">
+<div class="px-gutter mb-stack-lg flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1; font-size: 32px;">memory</span>
+<div>
+<h1 class="font-display text-h2 font-bold text-primary dark:text-primary-fixed-dim">CV Tracker</h1>
+<p class="font-metadata text-metadata text-on-surface-variant dark:text-surface-variant">AI Recruitment</p>
+</div>
+</div>
+<div class="px-gutter mb-stack-lg">
+<button class="w-full bg-primary-container text-on-primary-container font-h3 text-h3 py-stack-sm px-gutter rounded-lg hover:bg-surface-tint transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">upload_file</span> Upload CV
+            </button>
+</div>
+<nav class="flex-1 px-stack-sm">
+<ul class="space-y-unit">
+<li>
+<a class="text-primary dark:text-primary-fixed-dim font-bold border-r-4 border-primary scale-95 active:scale-90 transition-transform hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors flex items-center gap-stack-md py-stack-sm px-stack-md rounded-l-lg bg-surface-container-low" href="#">
+<span class="material-symbols-outlined">search</span> Search
+                    </a>
+</li>
+<li>
+<a class="text-on-surface-variant dark:text-surface-variant scale-95 active:scale-90 transition-transform hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors flex items-center gap-stack-md py-stack-sm px-stack-md rounded-l-lg" href="#">
+<span class="material-symbols-outlined">history</span> History
+                    </a>
+</li>
+<li>
+<a class="text-on-surface-variant dark:text-surface-variant scale-95 active:scale-90 transition-transform hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors flex items-center gap-stack-md py-stack-sm px-stack-md rounded-l-lg" href="#">
+<span class="material-symbols-outlined">person</span> Profile
+                    </a>
+</li>
+</ul>
+</nav>
+<div class="px-stack-sm mt-auto">
+<ul class="space-y-unit border-t border-outline-variant pt-stack-sm">
+<li>
+<a class="text-on-surface-variant dark:text-surface-variant scale-95 active:scale-90 transition-transform hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors flex items-center gap-stack-md py-stack-sm px-stack-md rounded-l-lg" href="#">
+<span class="material-symbols-outlined">settings</span> Settings
+                    </a>
+</li>
+<li>
+<a class="text-on-surface-variant dark:text-surface-variant scale-95 active:scale-90 transition-transform hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors flex items-center gap-stack-md py-stack-sm px-stack-md rounded-l-lg" href="#">
+<span class="material-symbols-outlined">help</span> Support
+                    </a>
+</li>
+</ul>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 mr-64">
+<!-- TopNavBar (Simplified for Dashboard context as requested by rules, overriding exact JSON topnav for better flow, but keeping essence) -->
+<header class="bg-surface/90 dark:bg-inverse-surface/90 backdrop-blur-xl docked full-width top-0 border-b border-outline-variant dark:border-outline shadow-sm fixed top-0 right-64 left-0 z-40 flex justify-between items-center px-margin-desktop h-16">
+<div class="flex items-center gap-gutter">
+<h2 class="font-h2 text-h2 text-primary">Job Search Dashboard</h2>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="opacity-80 hover:opacity-100 transition-opacity text-on-surface-variant">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full bg-surface-container-high overflow-hidden border border-outline-variant">
+<img alt="User Avatar" data-alt="A professional headshot of a modern HR executive or tech recruiter. The person is wearing a tailored dark suit jacket over a crisp white shirt, standing in a brightly lit, minimalist contemporary office space. The lighting is soft and flattering, highlighting a confident and approachable expression. The background features subtle glass partitions and airy architectural details, matching a premium, light-mode SaaS interface aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMXkViQstvRbzS9xFesQD9mKzd6Pq4UxRL7HxmM3Zl6tjJkSSwFK7-nfEpFv31S56uEt0ZHTtIP2AYOINWM2JHt8ETEI4G_fv19fYX9lgKE3ghWt5jYUSOnOhUB6CIliJTlfeAhLuKGkisRWa9sWMvoMvSym06twx4ZpCI0M1fF3fB2RSR5Qgtus1pHUtsah27okmLrRtlhqp0lt4-REeuFDaaqieH_n10ciZXtF6IyhmqIB9SyAtikyPwBCpCZi9wSe-kefrpz5ix"/>
+</div>
+</div>
+</header>
+<!-- Canvas Area -->
+<div class="pt-24 px-margin-desktop pb-section-padding max-w-container-max mx-auto space-y-stack-lg">
+<!-- Profile Header Bento Box -->
+<section class="glass-card rounded-xl p-gutter flex flex-col md:flex-row gap-gutter items-start md:items-center relative overflow-hidden">
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-secondary-fixed/20 rounded-full blur-3xl z-0"></div>
+<div class="w-24 h-24 rounded-xl bg-surface-container overflow-hidden border-2 border-surface z-10 shrink-0 shadow-sm">
+<img alt="Profile" data-alt="A close-up portrait of a skilled software engineering candidate. The individual looks focused and professional, wearing smart-casual attire. The background is a clean, softly blurred modern tech workspace with hints of white desks and green plants. The overall image tone is bright, optimistic, and highly professional, fitting perfectly into a light-themed, premium digital portfolio or HR dashboard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKL9iPLrpRzUDibCCO-LPkX7a8bNpRYDYu4ujz6tm1QFR9VqLESj1n_So90fB67BjaEy_K3UUwvJQg7pSE5Y_jH6v1LapJgqjGAFz7Rl0S7Lqy_rkMVr3yZ_tQbdpSWOVj-X8Eg1TFEC1IrOg9DVV6_sRXtMzON4pmAa-F_wLq_0bBPmUHB7WMFICnCK305xng4ZBGHmFLeT2xkfonGpnGZ1MVCz7nnum8ewLC7viJUW4GQxALnwRX7EmIunC0ddCrnEI-WUhBBvxn"/>
+</div>
+<div class="flex-1 z-10 space-y-stack-sm">
+<div>
+<h2 class="font-h1 text-h1 text-on-surface">Alex Mercer</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Senior Full Stack Developer</p>
+</div>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 bg-secondary-container/20 text-secondary border border-secondary/30 rounded-full font-metadata text-metadata flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 14px;">bolt</span> React
+                        </span>
+<span class="px-3 py-1 bg-secondary-container/20 text-secondary border border-secondary/30 rounded-full font-metadata text-metadata">Node.js</span>
+<span class="px-3 py-1 bg-secondary-container/20 text-secondary border border-secondary/30 rounded-full font-metadata text-metadata">TypeScript</span>
+<span class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-metadata text-metadata">AWS</span>
+<span class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-metadata text-metadata">System Architecture</span>
+</div>
+</div>
+<div class="z-10 text-right">
+<div class="inline-flex items-center gap-2 bg-surface px-4 py-2 rounded-lg border border-outline-variant shadow-sm">
+<span class="material-symbols-outlined text-primary">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">CV Analyzed</span>
+</div>
+</div>
+</section>
+<!-- Search Controls & Progress -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Search Form -->
+<div class="glass-card rounded-xl p-gutter lg:col-span-2 space-y-stack-md">
+<h3 class="font-h3 text-h3 text-on-surface border-b border-outline-variant pb-2">חיפוש משרות</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
+<div class="space-y-unit">
+<label class="font-metadata text-metadata text-on-surface-variant">מיקום</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline">location_on</span>
+<input class="w-full pl-3 pr-10 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all font-body-sm text-body-sm outline-none" placeholder="הכנס מיקום..." type="text"/>
+</div>
+</div>
+<div class="space-y-unit">
+<label class="font-metadata text-metadata text-on-surface-variant">סוג עבודה</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline">work</span>
+<select class="w-full pl-3 pr-10 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all font-body-sm text-body-sm outline-none appearance-none">
+<option>היברידי</option>
+<option>מרחוק (Remote)</option>
+<option>משרד</option>
+</select>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<div class="flex justify-end pt-stack-sm">
+<button class="bg-primary-container text-on-primary-container px-6 py-2 rounded-lg font-body-md text-body-md font-medium flex items-center gap-2 hover:bg-surface-tint transition-colors">
+<span class="material-symbols-outlined">search</span> חפש משרות
+                        </button>
+</div>
+</div>
+<!-- Progress Tracker -->
+<div class="glass-card rounded-xl p-gutter flex flex-col justify-between">
+<div class="flex justify-between items-center border-b border-outline-variant pb-2 mb-stack-md">
+<h3 class="font-h3 text-h3 text-on-surface">Live Job Search</h3>
+<span class="material-symbols-outlined text-secondary animate-pulse">radar</span>
+</div>
+<div class="space-y-stack-md flex-1">
+<div>
+<div class="flex justify-between font-metadata text-metadata mb-1">
+<span class="text-on-surface-variant">סריקת רשתות</span>
+<span class="text-secondary font-medium">100%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-1.5">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 100%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-metadata text-metadata mb-1">
+<span class="text-on-surface-variant">ניתוח AI</span>
+<span class="text-secondary font-medium">85%</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-1.5">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 85%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-metadata text-metadata mb-1">
+<span class="text-on-surface-variant">הכנת התאמות</span>
+<span class="text-outline">בהמתנה</span>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-1.5">
+<div class="bg-outline-variant h-1.5 rounded-full" style="width: 0%"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Stats Row -->
+<section class="grid grid-cols-2 md:grid-cols-4 gap-gutter">
+<div class="glass-card rounded-xl p-stack-md flex items-center gap-stack-md">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">work_history</span>
+</div>
+<div>
+<p class="font-metadata text-metadata text-on-surface-variant">משרות שנמצאו</p>
+<p class="font-h2 text-h2 text-on-surface">1,248</p>
+</div>
+</div>
+<div class="glass-card rounded-xl p-stack-md flex items-center gap-stack-md">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">filter_alt</span>
+</div>
+<div>
+<p class="font-metadata text-metadata text-on-surface-variant">סוננו על ידי AI</p>
+<p class="font-h2 text-h2 text-on-surface">856</p>
+</div>
+</div>
+<div class="glass-card rounded-xl p-stack-md flex items-center gap-stack-md">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">psychology</span>
+</div>
+<div>
+<p class="font-metadata text-metadata text-on-surface-variant">נותחו לעומק</p>
+<p class="font-h2 text-h2 text-on-surface">142</p>
+</div>
+</div>
+<div class="glass-card rounded-xl p-stack-md flex items-center gap-stack-md border-secondary/30 ai-glow bg-surface-container-lowest">
+<div class="w-12 h-12 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<div>
+<p class="font-metadata text-metadata text-on-surface-variant">התאמה מעל 80%</p>
+<p class="font-h2 text-h2 text-secondary">12</p>
+</div>
+</div>
+</section>
+<!-- Job Matches List -->
+<section class="space-y-stack-md">
+<div class="flex justify-between items-center mb-stack-md">
+<h2 class="font-h2 text-h2 text-on-surface">Top AI Matches</h2>
+<button class="font-body-sm text-body-sm text-primary hover:underline">View All</button>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-gutter">
+<!-- Job Card 1 -->
+<article class="glass-card rounded-xl p-gutter flex flex-col hover:shadow-lg transition-shadow border-l-4 border-l-secondary relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-secondary-fixed to-transparent opacity-20"></div>
+<div class="flex justify-between items-start mb-stack-md">
+<div class="flex gap-stack-md items-start">
+<div class="w-12 h-12 rounded-lg border border-outline-variant bg-surface flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-outline">corporate_fare</span>
+</div>
+<div>
+<h3 class="font-h3 text-h3 text-on-surface">Senior Frontend Engineer</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">TechCorp Global • Hybrid (Tel Aviv)</p>
+</div>
+</div>
+<div class="flex flex-col items-center bg-secondary-container/10 px-3 py-2 rounded-lg border border-secondary/20">
+<span class="font-metadata text-metadata text-secondary uppercase tracking-wider">AI Match</span>
+<span class="font-h2 text-h2 text-secondary">94%</span>
+</div>
+</div>
+<div class="mb-stack-lg flex-1">
+<p class="font-metadata text-metadata text-on-surface-variant mb-2">Key Matching Skills:</p>
+<div class="flex flex-wrap gap-2">
+<span class="px-2 py-1 bg-surface-container text-on-surface font-metadata text-metadata rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary" style="font-size: 14px;">check</span> React
+                                </span>
+<span class="px-2 py-1 bg-surface-container text-on-surface font-metadata text-metadata rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary" style="font-size: 14px;">check</span> TypeScript
+                                </span>
+<span class="px-2 py-1 bg-surface-container text-on-surface font-metadata text-metadata rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary" style="font-size: 14px;">check</span> Micro-frontends
+                                </span>
+</div>
+</div>
+<div class="flex gap-stack-sm border-t border-outline-variant pt-stack-sm mt-auto">
+<button class="flex-1 bg-transparent border border-primary text-primary font-body-sm text-body-sm py-2 rounded-lg hover:bg-surface-container-lowest transition-colors">
+                                פרטי משרה
+                            </button>
+<button class="flex-1 bg-[#10b981] text-white font-body-sm text-body-sm py-2 rounded-lg hover:bg-[#059669] transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 18px;">auto_awesome</span> צור קורות חיים מותאמים
+                            </button>
+</div>
+</article>
+<!-- Job Card 2 -->
+<article class="glass-card rounded-xl p-gutter flex flex-col hover:shadow-lg transition-shadow relative">
+<div class="flex justify-between items-start mb-stack-md">
+<div class="flex gap-stack-md items-start">
+<div class="w-12 h-12 rounded-lg border border-outline-variant bg-surface flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-outline">domain</span>
+</div>
+<div>
+<h3 class="font-h3 text-h3 text-on-surface">Full Stack Tech Lead</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Innovate.io • Remote</p>
+</div>
+</div>
+<div class="flex flex-col items-center bg-secondary-container/10 px-3 py-2 rounded-lg border border-secondary/20">
+<span class="font-metadata text-metadata text-secondary uppercase tracking-wider">AI Match</span>
+<span class="font-h2 text-h2 text-secondary">89%</span>
+</div>
+</div>
+<div class="mb-stack-lg flex-1">
+<p class="font-metadata text-metadata text-on-surface-variant mb-2">Key Matching Skills:</p>
+<div class="flex flex-wrap gap-2">
+<span class="px-2 py-1 bg-surface-container text-on-surface font-metadata text-metadata rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary" style="font-size: 14px;">check</span> Node.js
+                                </span>
+<span class="px-2 py-1 bg-surface-container text-on-surface font-metadata text-metadata rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary" style="font-size: 14px;">check</span> System Architecture
+                                </span>
+<span class="px-2 py-1 bg-error-container/30 text-on-surface font-metadata text-metadata rounded flex items-center gap-1 border border-error/20">
+<span class="material-symbols-outlined text-error" style="font-size: 14px;">close</span> GraphQL
+                                </span>
+</div>
+</div>
+<div class="flex gap-stack-sm border-t border-outline-variant pt-stack-sm mt-auto">
+<button class="flex-1 bg-transparent border border-primary text-primary font-body-sm text-body-sm py-2 rounded-lg hover:bg-surface-container-lowest transition-colors">
+                                פרטי משרה
+                            </button>
+<button class="flex-1 bg-[#10b981] text-white font-body-sm text-body-sm py-2 rounded-lg hover:bg-[#059669] transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 18px;">auto_awesome</span> צור קורות חיים מותאמים
+                            </button>
+</div>
+</article>
+</div>
+</section>
+</div>
+</main>
+</body></html>

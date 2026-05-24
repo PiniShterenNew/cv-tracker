@@ -20,7 +20,6 @@ export default function DashboardLayout() {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setView("search");
-        // Allow the SearchView to mount before focusing.
         setTimeout(() => focusLocationInput(), 30);
         return;
       }
@@ -35,15 +34,25 @@ export default function DashboardLayout() {
   }, [abortActiveSearch, focusLocationInput, setView]);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-background" dir="rtl">
       <Sidebar />
-      <main className="flex-1 overflow-x-hidden px-6 py-8 md:px-10">
-        <div className="mx-auto w-full max-w-6xl">
-          {view === "search" && <SearchView />}
-          {view === "history" && <HistoryView />}
-          {view === "profile" && <ProfileView />}
-        </div>
-      </main>
+      {/* top header bar */}
+      <div className="flex-1 flex flex-col min-h-screen">
+        <header className="bg-surface/90 backdrop-blur-xl border-b border-outline-variant h-16 flex items-center px-margin-desktop sticky top-0 z-40">
+          <h2 className="font-display text-h2 text-primary">
+            {view === "search" && "חיפוש משרות"}
+            {view === "history" && "היסטוריית חיפושים"}
+            {view === "profile" && "הפרופיל שלי"}
+          </h2>
+        </header>
+        <main className="flex-1 overflow-x-hidden px-margin-desktop py-stack-lg">
+          <div className="mx-auto w-full max-w-6xl">
+            {view === "search" && <SearchView />}
+            {view === "history" && <HistoryView />}
+            {view === "profile" && <ProfileView />}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

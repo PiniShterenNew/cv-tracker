@@ -6,6 +6,7 @@ import {
   selectJobsForAi,
   type Job,
   type MatchResult,
+  type RankedResults,
 } from "@/lib/job-matching";
 import {
   buildJobSearchPlan,
@@ -41,7 +42,8 @@ type StreamEvent =
   | {
       type: "result";
       stats: { fetched: number; filtered: number; matched: number };
-      jobs: ReturnType<typeof rankTopMatches>;
+      jobs: RankedResults["topJobs"];
+      maybeJobs: RankedResults["maybeJobs"];
     }
   | { type: "error"; message: string };
 
@@ -62,6 +64,12 @@ function getSearchOptions(body: unknown): SearchOptions {
       : {};
   const workplace = rawOptions.workplace;
   const rawLimit = typeof rawOptions.limit === "number" ? rawOptions.limit : 50;
+  const rawSeniority = rawOptions.seniorityOverride;
+  const seniorityOverride =
+    rawSeniority === "entry" || rawSeniority === "junior" || rawSeniority === "mid" ||
+    rawSeniority === "senior" || rawSeniority === "lead"
+      ? rawSeniority
+      : null;
 
   return {
     location:
@@ -73,6 +81,7 @@ function getSearchOptions(body: unknown): SearchOptions {
         ? workplace
         : "hybrid",
     limit: Math.max(10, Math.min(100, Math.round(rawLimit))),
+    seniorityOverride,
   };
 }
 
@@ -170,11 +179,16 @@ export async function POST(req: NextRequest) {
           detail: "מחלץ כישורים, מילות חיפוש, תחומים ורמת ניסיון כדי לבנות חיפוש מדויק יותר.",
         });
 
-        const cvAnalysis = await analyzeCv(cvText);
+        const rawCvAnalysis = await analyzeCv(cvText);
+        const cvAnalysis = searchOptions.seniorityOverride
+          ? { ...rawCvAnalysis, seniority: searchOptions.seniorityOverride }
+          : rawCvAnalysis;
+
         log(runId, "cv analyzed", {
           skills: cvAnalysis.skills.slice(0, 10),
           roles: cvAnalysis.targetRoles,
           seniority: cvAnalysis.seniority,
+          seniorityOverride: searchOptions.seniorityOverride ?? null,
           domains: cvAnalysis.domains,
         });
 
@@ -270,12 +284,13 @@ export async function POST(req: NextRequest) {
         });
 
         const matchedJobs = await matchWithProgress(filteredJobs, cvAnalysis, cvText, controller, runId);
-        const topJobs = rankTopMatches(matchedJobs, plan.minimumScore);
+        const { topJobs, maybeJobs } = rankTopMatches(matchedJobs, plan.minimumScore);
         log(runId, "finished", {
           fetched: jobs.length,
           filtered: filteredJobs.length,
           matched: matchedJobs.length,
           topResults: topJobs.length,
+          maybeResults: maybeJobs.length,
         });
 
         write(controller, {
@@ -286,6 +301,7 @@ export async function POST(req: NextRequest) {
             matched: matchedJobs.length,
           },
           jobs: topJobs,
+          maybeJobs,
         });
       } catch (err) {
         const message = err instanceof Error ? err.message : "Unknown error";

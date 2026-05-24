@@ -1,21 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertCircle,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Download,
-  ExternalLink,
-  FileText,
-  Loader2,
-  MapPin,
-  Radar,
-  Search,
-  ShieldCheck,
-  TriangleAlert,
-  X,
-} from "lucide-react";
 import type { ProfileSelection } from "@/lib/candidate-profile";
 import { useDashboard } from "@/lib/dashboard-context";
 import type { Job, MatchedJob, MatchResult } from "@/lib/job-matching";
@@ -31,56 +16,17 @@ import { downloadProfilePdf } from "@/lib/resume-export";
 
 type LiveJob = Job & MatchResult;
 type Status = "config" | "loading" | "done" | "error" | "aborted";
-
-type SearchPlan = SearchOptions & {
-  keywords: string[];
-  experience: ExperienceLevel;
-};
-
-type Stats = {
-  fetched: number;
-  filtered: number;
-  matched: number;
-  totalToMatch: number;
-};
-
-type ProcessLog = {
-  id: string;
-  label: string;
-  detail?: string;
-  state: "active" | "done" | "error";
-};
+type SearchPlan = SearchOptions & { keywords: string[]; experience: ExperienceLevel };
+type Stats = { fetched: number; filtered: number; matched: number; totalToMatch: number };
+type ProcessLog = { id: string; label: string; detail?: string; state: "active" | "done" | "error" };
 
 type StreamEvent =
   | { type: "status"; step: string; message: string; detail?: string }
-  | {
-      type: "analysis";
-      skills: string[];
-      roles: string[];
-      seniority: Seniority;
-      domains: string[];
-    }
-  | {
-      type: "search";
-      keywords: string[];
-      experience: ExperienceLevel;
-      location: string;
-      workplace: Workplace;
-      limit: number;
-    }
-  | {
-      type: "stats";
-      fetched?: number;
-      filtered?: number;
-      matched?: number;
-      totalToMatch?: number;
-    }
+  | { type: "analysis"; skills: string[]; roles: string[]; seniority: Seniority; domains: string[] }
+  | { type: "search"; keywords: string[]; experience: ExperienceLevel; location: string; workplace: Workplace; limit: number }
+  | { type: "stats"; fetched?: number; filtered?: number; matched?: number; totalToMatch?: number }
   | { type: "job"; matched: number; total: number; job: LiveJob }
-  | {
-      type: "result";
-      stats: { fetched: number; filtered: number; matched: number };
-      jobs: MatchedJob[];
-    }
+  | { type: "result"; stats: { fetched: number; filtered: number; matched: number }; jobs: MatchedJob[]; maybeJobs: MatchedJob[] }
   | { type: "error"; message: string };
 
 type Props = {
@@ -92,22 +38,25 @@ type Props = {
   onSearchCompleted: (entry: SearchHistoryEntry) => void;
 };
 
-const DEFAULT_OPTIONS: SearchOptions = {
-  location: "Israel",
-  workplace: "hybrid",
-  limit: 50,
-};
+const DEFAULT_OPTIONS: SearchOptions = { location: "Israel", workplace: "hybrid", limit: 50 };
 
-function scoreTone(score: number): string {
-  if (score >= 0.8) return "border-green-500/30 bg-green-500/10 text-green-300";
-  if (score >= 0.6) return "border-yellow-500/30 bg-yellow-500/10 text-yellow-300";
-  return "border-red-500/30 bg-red-500/10 text-red-300";
+function workplaceLabel(workplace: Workplace): string {
+  if (workplace === "remote") return "מרחוק";
+  if (workplace === "hybrid") return "היברידי";
+  if (workplace === "office") return "מהמשרד";
+  return "הכול";
 }
 
-function requirementTone(status: LiveJob["fit"]["requirements"][number]["status"]): string {
-  if (status === "match") return "border-green-500/30 bg-green-500/10 text-green-300";
-  if (status === "partial") return "border-yellow-500/30 bg-yellow-500/10 text-yellow-300";
-  return "border-red-500/30 bg-red-500/10 text-red-300";
+function scoreColor(score: number) {
+  if (score >= 0.8) return { bg: "bg-secondary-container/10", border: "border-secondary/20", text: "text-secondary" };
+  if (score >= 0.6) return { bg: "bg-surface-container-high", border: "border-outline-variant", text: "text-on-surface-variant" };
+  return { bg: "bg-error-container/20", border: "border-error/20", text: "text-error" };
+}
+
+function requirementTone(status: LiveJob["fit"]["requirements"][number]["status"]) {
+  if (status === "match") return "bg-secondary-fixed/10 text-secondary border border-secondary/20";
+  if (status === "partial") return "bg-surface-container-high text-on-surface-variant border border-outline-variant";
+  return "bg-error-container/20 text-error border border-error/20";
 }
 
 function requirementLabel(status: LiveJob["fit"]["requirements"][number]["status"]): string {
@@ -116,31 +65,11 @@ function requirementLabel(status: LiveJob["fit"]["requirements"][number]["status
   return "פער";
 }
 
-function workplaceLabel(workplace: Workplace): string {
-  if (workplace === "remote") return "רימוט";
-  if (workplace === "hybrid") return "הייבריד";
-  if (workplace === "office") return "מהמשרד";
-  return "הכול";
-}
-
 function upsertProcessLog(logs: ProcessLog[], next: ProcessLog): ProcessLog[] {
-  const completed = logs.map((log) =>
-    log.state === "active" ? { ...log, state: "done" as const } : log
-  );
-  const idx = completed.findIndex((log) => log.id === next.id);
-  if (idx === -1) return [...completed, next];
+  const completed = logs.map((log) => (log.state === "active" ? { ...log, state: "done" as const } : log));
+  const index = completed.findIndex((log) => log.id === next.id);
+  if (index === -1) return [...completed, next];
   return completed.map((log) => (log.id === next.id ? next : log));
-}
-
-function ProgressBar({ value }: { value: number }) {
-  return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-      <div
-        className="h-full rounded-full bg-green-400 transition-all duration-300"
-        style={{ width: `${Math.max(8, Math.min(100, value))}%` }}
-      />
-    </div>
-  );
 }
 
 export default function LiveJobSearch({
@@ -152,9 +81,8 @@ export default function LiveJobSearch({
   onSearchCompleted,
 }: Props) {
   const { registerSearchAbort, registerLocationFocus, session } = useDashboard();
-
   const [status, setStatus] = useState<Status>("config");
-  const [message, setMessage] = useState("בחר איפה ואיך לחפש משרות.");
+  const [message, setMessage] = useState("בחר אזור וסוג עבודה כדי להתחיל חיפוש מדויק.");
   const [options, setOptions] = useState<SearchOptions>(initialOptions ?? DEFAULT_OPTIONS);
   const [skills, setSkills] = useState<string[]>([]);
   const [roles, setRoles] = useState<string[]>([]);
@@ -162,40 +90,29 @@ export default function LiveJobSearch({
   const [seniority, setSeniority] = useState<Seniority>(null);
   const [searchPlan, setSearchPlan] = useState<SearchPlan | null>(null);
   const [processLogs, setProcessLogs] = useState<ProcessLog[]>([]);
-  const [stats, setStats] = useState<Stats>({
-    fetched: 0,
-    filtered: 0,
-    matched: 0,
-    totalToMatch: 0,
-  });
+  const [stats, setStats] = useState<Stats>({ fetched: 0, filtered: 0, matched: 0, totalToMatch: 0 });
   const [liveJobs, setLiveJobs] = useState<LiveJob[]>([]);
   const [topJobs, setTopJobs] = useState<MatchedJob[]>([]);
+  const [maybeJobs, setMaybeJobs] = useState<MatchedJob[]>([]);
   const [selectedJobUrl, setSelectedJobUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const abortRef = useRef<AbortController | null>(null);
   const locationInputRef = useRef<HTMLInputElement | null>(null);
-
-  // Latest values that the abort/focus callbacks need without re-registering each render.
-  const stateRef = useRef({
-    cvText,
-    selectionSnapshot,
-    candidateMeta,
-    options,
-  });
+  const stateRef = useRef({ cvText, selectionSnapshot, candidateMeta, options });
   stateRef.current = { cvText, selectionSnapshot, candidateMeta, options };
-
   const onCompletedRef = useRef(onSearchCompleted);
   onCompletedRef.current = onSearchCompleted;
 
-  // Register the location-focus callback once.
   useEffect(() => {
-    registerLocationFocus(() => {
-      locationInputRef.current?.focus();
-      locationInputRef.current?.select();
-    });
+    registerLocationFocus(() => { locationInputRef.current?.focus(); locationInputRef.current?.select(); });
     return () => registerLocationFocus(null);
   }, [registerLocationFocus]);
+
+  useEffect(() => {
+    registerSearchAbort(() => abortRef.current?.abort());
+    return () => registerSearchAbort(null);
+  }, [registerSearchAbort]);
 
   const progress = useMemo(() => {
     if (status === "done") return 100;
@@ -207,48 +124,26 @@ export default function LiveJobSearch({
     return 8;
   }, [skills.length, stats, status]);
 
-  const jobsToShow =
-    topJobs.length > 0 ? topJobs : liveJobs.filter((job) => job.score >= 0.45);
-  const selectedJob = jobsToShow.find((job) => job.url === selectedJobUrl) ?? null;
+  const livePreview = liveJobs.filter((job) => job.score >= 0.8);
+  const jobsToShow = topJobs.length > 0 ? topJobs : livePreview;
+  const allJobsForSelection = [...jobsToShow, ...maybeJobs];
+  const selectedJob = allJobsForSelection.find((job) => job.url === selectedJobUrl) ?? null;
   const extractedTerms = [...roles, ...domains, ...skills].slice(0, 18);
-  const canSearch =
-    options.location.trim().length > 0 && status !== "loading";
+  const canSearch = options.location.trim().length > 0 && status !== "loading";
 
   const resetResults = () => {
-    setSkills([]);
-    setRoles([]);
-    setDomains([]);
-    setSeniority(null);
-    setSearchPlan(null);
-    setProcessLogs([]);
+    setSkills([]); setRoles([]); setDomains([]); setSeniority(null);
+    setSearchPlan(null); setProcessLogs([]);
     setStats({ fetched: 0, filtered: 0, matched: 0, totalToMatch: 0 });
-    setLiveJobs([]);
-    setTopJobs([]);
-    setSelectedJobUrl(null);
-    setError("");
+    setLiveJobs([]); setTopJobs([]); setMaybeJobs([]);
+    setSelectedJobUrl(null); setError("");
   };
 
-  const abortSearch = () => {
-    if (abortRef.current) {
-      abortRef.current.abort();
-      abortRef.current = null;
-    }
-  };
-
-  useEffect(() => {
-    registerSearchAbort(() => {
-      if (abortRef.current) abortRef.current.abort();
-    });
-    return () => registerSearchAbort(null);
-  }, [registerSearchAbort]);
+  const abortSearch = () => { abortRef.current?.abort(); abortRef.current = null; };
 
   const runSearch = async () => {
     const cleanCv = stateRef.current.cvText.trim();
-    if (!cleanCv) {
-      setStatus("error");
-      setError("אין טקסט פרופיל לחיפוש. סמן לפחות כישור אחד או חזור להעלאת קורות חיים.");
-      return;
-    }
+    if (!cleanCv) { setStatus("error"); setError("אין טקסט פרופיל לחיפוש. חזור להעלאת קורות חיים או סמן פרטים בפרופיל."); return; }
 
     const requestOptions: SearchOptions = {
       ...options,
@@ -259,18 +154,10 @@ export default function LiveJobSearch({
     abortSearch();
     const controller = new AbortController();
     abortRef.current = controller;
-
     resetResults();
     setStatus("loading");
     setMessage("שולח בקשת חיפוש לשרת...");
-    setProcessLogs([
-      {
-        id: "connect",
-        label: "מתחבר לשרת החיפוש",
-        detail: `מחפש באזור ${requestOptions.location}, במצב ${workplaceLabel(requestOptions.workplace)}, עד ${requestOptions.limit} משרות.`,
-        state: "active",
-      },
-    ]);
+    setProcessLogs([{ id: "connect", label: "מתחבר למנוע החיפוש", detail: `${requestOptions.location}, ${workplaceLabel(requestOptions.workplace)}, עד ${requestOptions.limit} משרות.`, state: "active" }]);
 
     let finalAnalysis = { skills: [] as string[], roles: [] as string[], domains: [] as string[], seniority: null as Seniority };
     let finalPlan: SearchPlan | null = null;
@@ -282,15 +169,6 @@ export default function LiveJobSearch({
         body: JSON.stringify({ cvText: cleanCv, searchOptions: requestOptions }),
         signal: controller.signal,
       });
-
-      setProcessLogs((current) =>
-        upsertProcessLog(current, {
-          id: "connect",
-          label: "השרת קיבל את בקשת החיפוש",
-          detail: `סטטוס HTTP ${response.status}. מתחיל לקרוא עדכונים חיים.`,
-          state: "done",
-        })
-      );
 
       if (!response.ok || !response.body) {
         const data = await response.json().catch(() => null);
@@ -304,7 +182,6 @@ export default function LiveJobSearch({
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
@@ -312,128 +189,45 @@ export default function LiveJobSearch({
         for (const line of lines) {
           if (!line.trim()) continue;
           const event = JSON.parse(line) as StreamEvent;
-
-          if (event.type === "status") {
-            setMessage(event.message);
-            setProcessLogs((current) =>
-              upsertProcessLog(current, {
-                id: event.step,
-                label: event.message,
-                detail: event.detail,
-                state: "active",
-              })
-            );
-          }
-
-          if (event.type === "analysis") {
-            setSkills(event.skills);
-            setRoles(event.roles);
-            setDomains(event.domains);
-            setSeniority(event.seniority);
-            finalAnalysis = {
-              skills: event.skills,
-              roles: event.roles,
-              domains: event.domains,
-              seniority: event.seniority,
-            };
-          }
-
-          if (event.type === "search") {
-            const plan: SearchPlan = {
-              keywords: event.keywords,
-              experience: event.experience,
-              location: event.location,
-              workplace: event.workplace,
-              limit: event.limit,
-            };
-            setSearchPlan(plan);
-            finalPlan = plan;
-          }
-
-          if (event.type === "stats") {
-            setStats((current) => ({
-              fetched: event.fetched ?? current.fetched,
-              filtered: event.filtered ?? current.filtered,
-              matched: event.matched ?? current.matched,
-              totalToMatch: event.totalToMatch ?? current.totalToMatch,
-            }));
-          }
-
-          if (event.type === "job") {
-            setStats((current) => ({
-              ...current,
-              matched: event.matched,
-              totalToMatch: event.total,
-            }));
-            setLiveJobs((current) => [event.job, ...current].slice(0, 8));
-          }
-
+          if (event.type === "status") { setMessage(event.message); setProcessLogs((c) => upsertProcessLog(c, { id: event.step, label: event.message, detail: event.detail, state: "active" })); }
+          if (event.type === "analysis") { setSkills(event.skills); setRoles(event.roles); setDomains(event.domains); setSeniority(event.seniority); finalAnalysis = { skills: event.skills, roles: event.roles, domains: event.domains, seniority: event.seniority }; }
+          if (event.type === "search") { const plan = { keywords: event.keywords, experience: event.experience, location: event.location, workplace: event.workplace, limit: event.limit }; setSearchPlan(plan); finalPlan = plan; }
+          if (event.type === "stats") { setStats((c) => ({ fetched: event.fetched ?? c.fetched, filtered: event.filtered ?? c.filtered, matched: event.matched ?? c.matched, totalToMatch: event.totalToMatch ?? c.totalToMatch })); }
+          if (event.type === "job") { setStats((c) => ({ ...c, matched: event.matched, totalToMatch: event.total })); setLiveJobs((c) => [event.job, ...c].slice(0, 8)); }
           if (event.type === "result") {
-            setStats({
-              fetched: event.stats.fetched,
-              filtered: event.stats.filtered,
-              matched: event.stats.matched,
-              totalToMatch: event.stats.matched,
-            });
-            setTopJobs(event.jobs);
-            setMessage("החיפוש הסתיים. אלו המשרות הכי מתאימות.");
-            setProcessLogs((current) => current.map((log) => ({ ...log, state: "done" })));
+            setStats({ fetched: event.stats.fetched, filtered: event.stats.filtered, matched: event.stats.matched, totalToMatch: event.stats.matched });
+            setTopJobs(event.jobs); setMaybeJobs(event.maybeJobs);
+            setMessage(event.jobs.length > 0 ? `נמצאו ${event.jobs.length} משרות עם התאמה מעל 80%.` : "לא נמצאו משרות מעל 80%. בדוק את הקטגוריה 'שווה לבדוק'.");
+            setProcessLogs((c) => c.map((l) => ({ ...l, state: "done" as const })));
             setStatus("done");
-
-            const entry: SearchHistoryEntry = {
-              id: newEntryId(),
-              createdAt: new Date().toISOString(),
+            onCompletedRef.current({
+              id: newEntryId(), createdAt: new Date().toISOString(),
               fileName: stateRef.current.candidateMeta.fileName,
               candidateName: stateRef.current.candidateMeta.candidateName,
-              searchOptions: requestOptions,
-              selectionSnapshot: stateRef.current.selectionSnapshot,
-              filteredCvLength: cleanCv.length,
-              analysis: finalAnalysis,
-              searchPlan: finalPlan ?? {
-                keywords: [],
-                experience: "mid",
-                ...requestOptions,
-              },
-              stats: event.stats,
-              topJobs: event.jobs,
-            };
-            onCompletedRef.current(entry);
+              searchOptions: requestOptions, selectionSnapshot: stateRef.current.selectionSnapshot,
+              filteredCvLength: cleanCv.length, analysis: finalAnalysis,
+              searchPlan: finalPlan ?? { keywords: [], experience: "mid", ...requestOptions },
+              stats: event.stats, topJobs: event.jobs, maybeJobs: event.maybeJobs,
+            });
           }
-
           if (event.type === "error") throw new Error(event.message);
         }
       }
     } catch (err) {
       if (controller.signal.aborted) {
-        setStatus("aborted");
-        setMessage("החיפוש בוטל לפני שהסתיים.");
-        setProcessLogs((current) =>
-          upsertProcessLog(current, {
-            id: "client-abort",
-            label: "החיפוש בוטל",
-            detail: "תוצאות חלקיות נמחקו. אפשר להריץ שוב.",
-            state: "error",
-          })
-        );
+        setStatus("aborted"); setMessage("החיפוש בוטל לפני שהסתיים.");
+        setProcessLogs((c) => upsertProcessLog(c, { id: "client-abort", label: "החיפוש בוטל", detail: "אפשר להריץ שוב עם אותם פרמטרים.", state: "error" }));
         return;
       }
       const errorMessage = err instanceof Error ? err.message : "Unknown error";
       setError(errorMessage);
-      setProcessLogs((current) =>
-        upsertProcessLog(current, {
-          id: "client-error",
-          label: "החיפוש נעצר",
-          detail: errorMessage,
-          state: "error",
-        })
-      );
+      setProcessLogs((c) => upsertProcessLog(c, { id: "client-error", label: "החיפוש נעצר", detail: errorMessage, state: "error" }));
       setStatus("error");
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
     }
   };
 
-  // Auto-run on mount when requested by a rerun.
   const runOnMountFiredRef = useRef(false);
   useEffect(() => {
     if (!runOnMount || runOnMountFiredRef.current) return;
@@ -443,275 +237,270 @@ export default function LiveJobSearch({
   }, [runOnMount]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-green-500/20 bg-green-500/10">
-            {status === "done" ? (
-              <CheckCircle2 className="h-5 w-5 text-green-400" />
-            ) : status === "error" ? (
-              <AlertCircle className="h-5 w-5 text-red-300" />
-            ) : (
-              <Radar className="h-5 w-5 text-green-400" />
-            )}
+    <div className="flex flex-col gap-gutter">
+      {/* Search form + Progress tracker */}
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+        {/* Search Form */}
+        <div
+          className="glass-card rounded-xl p-gutter lg:col-span-2 flex flex-col gap-stack-md"
+          style={{ boxShadow: "0 4px 12px rgba(6,78,59,0.04)" }}
+        >
+          <h3 className="font-display text-h3 text-on-surface border-b border-outline-variant pb-2 flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[20px]">search</span>
+            חיפוש משרות
+            <span className="ms-auto text-metadata text-on-surface-variant font-normal">Ctrl+K</span>
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
+            <div className="flex flex-col gap-unit">
+              <label className="text-metadata text-on-surface-variant">מיקום</label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">location_on</span>
+                <input
+                  ref={locationInputRef}
+                  value={options.location}
+                  onChange={(e) => setOptions((c) => ({ ...c, location: e.target.value }))}
+                  onKeyDown={(e) => { if (e.key === "Enter" && canSearch) runSearch(); }}
+                  disabled={status === "loading"}
+                  placeholder="Israel, Tel Aviv..."
+                  className="w-full pl-3 pr-10 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all text-body-sm outline-none disabled:opacity-60"
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-unit">
+              <label className="text-metadata text-on-surface-variant">סוג עבודה</label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">work</span>
+                <select
+                  value={options.workplace}
+                  onChange={(e) => setOptions((c) => ({ ...c, workplace: e.target.value as Workplace }))}
+                  disabled={status === "loading"}
+                  className="w-full pl-3 pr-10 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all text-body-sm outline-none appearance-none disabled:opacity-60"
+                >
+                  <option value="hybrid">היברידי</option>
+                  <option value="remote">מרחוק (Remote)</option>
+                  <option value="office">משרד</option>
+                  <option value="all">הכול</option>
+                </select>
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+              </div>
+            </div>
           </div>
-          <div className="flex-1">
-            <h1 className="text-xl font-bold text-white">חיפוש משרות חי</h1>
-            <p className="text-sm text-slate-400">{message}</p>
+          <div className="flex justify-between items-center gap-stack-md pt-stack-sm">
+            <div className="flex gap-stack-md flex-wrap">
+              <div className="flex flex-col gap-unit">
+                <label className="text-metadata text-on-surface-variant">כמות משרות</label>
+                <input
+                  type="number" min={10} max={100} step={10}
+                  value={options.limit}
+                  onChange={(e) => setOptions((c) => ({ ...c, limit: Number(e.target.value) || 50 }))}
+                  disabled={status === "loading"}
+                  className="w-24 px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all text-body-sm outline-none disabled:opacity-60"
+                />
+              </div>
+              <div className="flex flex-col gap-unit">
+                <label className="text-metadata text-on-surface-variant">רמה מבוקשת</label>
+                <div className="relative">
+                  <select
+                    value={options.seniorityOverride ?? ""}
+                    onChange={(e) => setOptions((c) => ({ ...c, seniorityOverride: (e.target.value || null) as typeof options.seniorityOverride }))}
+                    disabled={status === "loading"}
+                    className="pl-3 pr-8 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all text-body-sm outline-none appearance-none disabled:opacity-60"
+                  >
+                    <option value="">לפי CV</option>
+                    <option value="entry">Entry</option>
+                    <option value="junior">Junior</option>
+                    <option value="mid">Mid</option>
+                    <option value="senior">Senior</option>
+                    <option value="lead">Lead</option>
+                  </select>
+                  <span className="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-stack-sm mt-auto">
+              {status === "loading" && (
+                <button type="button" onClick={abortSearch} className="flex items-center gap-2 border border-error/40 text-error px-4 py-2 rounded-lg text-body-sm hover:bg-error-container transition-colors">
+                  <span className="material-symbols-outlined text-[18px]">stop_circle</span>
+                  בטל
+                </button>
+              )}
+              <button
+                onClick={runSearch}
+                disabled={!canSearch}
+                className="bg-primary-container text-on-primary px-6 py-2 rounded-lg text-body-md font-medium flex items-center gap-2 hover:bg-surface-tint transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  {status === "loading" ? "progress_activity" : "search"}
+                </span>
+                חפש משרות
+              </button>
+            </div>
           </div>
-          {status === "loading" && (
-            <button
-              type="button"
-              onClick={abortSearch}
-              className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/20"
-            >
-              <X className="h-4 w-4" />
-              בטל חיפוש (Esc)
-            </button>
+          {/* progress bar */}
+          {status !== "config" && (
+            <div className="w-full bg-surface-container-high rounded-full h-1.5 mt-1">
+              <div className="bg-secondary h-1.5 rounded-full transition-all duration-300" style={{ width: `${Math.max(4, Math.min(100, progress))}%` }} />
+            </div>
           )}
         </div>
-        <ProgressBar value={progress} />
-      </header>
 
-      <section className="glass rounded-lg p-5">
-        <div className="flex items-center gap-2">
-          <MapPin className="h-4 w-4 text-green-400" />
-          <h2 className="text-sm font-semibold text-white">איפה לחפש</h2>
-          <span className="ms-auto text-xs text-slate-500">⌘/Ctrl + K</span>
-        </div>
-
-        <div className="mt-4 grid gap-4 md:grid-cols-[1.2fr_1fr_0.6fr_auto] md:items-end">
-          <label className="flex flex-col gap-2">
-            <span className="text-xs text-slate-500">מדינה / עיר / אזור</span>
-            <input
-              ref={locationInputRef}
-              value={options.location}
-              onChange={(event) =>
-                setOptions((current) => ({ ...current, location: event.target.value }))
-              }
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && canSearch) {
-                  event.preventDefault();
-                  runSearch();
-                }
-              }}
-              disabled={status === "loading"}
-              placeholder="Israel, Tel Aviv, Jerusalem..."
-              className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-green-500/40 disabled:opacity-60"
-            />
-          </label>
-
-          <label className="flex flex-col gap-2">
-            <span className="text-xs text-slate-500">אופן עבודה</span>
-            <select
-              value={options.workplace}
-              onChange={(event) =>
-                setOptions((current) => ({
-                  ...current,
-                  workplace: event.target.value as Workplace,
-                }))
-              }
-              disabled={status === "loading"}
-              className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-green-500/40 disabled:opacity-60"
-            >
-              <option value="hybrid">הייבריד</option>
-              <option value="remote">רימוט</option>
-              <option value="office">מהמשרד</option>
-              <option value="all">הכול</option>
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-2">
-            <span className="text-xs text-slate-500">כמות</span>
-            <input
-              type="number"
-              min={10}
-              max={100}
-              step={10}
-              value={options.limit}
-              onChange={(event) =>
-                setOptions((current) => ({
-                  ...current,
-                  limit: Number(event.target.value) || 50,
-                }))
-              }
-              disabled={status === "loading"}
-              className="rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-green-500/40 disabled:opacity-60"
-            />
-          </label>
-
-          <button
-            onClick={runSearch}
-            disabled={!canSearch}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-500 px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {status === "loading" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Search className="h-4 w-4" />
-            )}
-            חפש
-          </button>
+        {/* Progress Tracker */}
+        <div
+          className="glass-card rounded-xl p-gutter flex flex-col gap-stack-md"
+          style={{ boxShadow: "0 4px 12px rgba(6,78,59,0.04)" }}
+        >
+          <div className="flex justify-between items-center border-b border-outline-variant pb-2">
+            <h3 className="font-display text-h3 text-on-surface">Live Job Search</h3>
+            <span className={`material-symbols-outlined text-secondary ${status === "loading" ? "animate-pulse" : ""}`}>radar</span>
+          </div>
+          <p className="text-body-sm text-on-surface-variant">{message}</p>
+          {processLogs.length > 0 && (
+            <div className="flex flex-col gap-2">
+              {processLogs.slice(-4).map((log) => (
+                <div key={log.id} className="flex items-center gap-2 text-body-sm">
+                  {log.state === "active" ? (
+                    <span className="material-symbols-outlined text-secondary text-[18px] animate-spin" style={{ animationDuration: "1s" }}>progress_activity</span>
+                  ) : log.state === "error" ? (
+                    <span className="material-symbols-outlined text-error text-[18px]">error</span>
+                  ) : (
+                    <span className="material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+                  )}
+                  <span className={log.state === "active" ? "text-on-surface font-medium" : "text-on-surface-variant"}>{log.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
+      {/* Error */}
       {status === "error" && (
-        <section className="rounded-lg border border-red-500/20 bg-red-500/10 p-5 text-sm text-red-300">
+        <div className="bg-error-container/30 border border-error/20 rounded-xl p-gutter text-body-sm text-on-error-container">
           {error}
-        </section>
+        </div>
       )}
 
+      {/* Stats + Results */}
       {status !== "config" && status !== "aborted" && (
         <>
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Stat label="נשלפו מ-Apify" value={stats.fetched} />
-            <Stat label="עברו סינון" value={stats.filtered} />
-            <Stat
-              label="נותחו ב-AI"
-              value={
-                stats.totalToMatch > 0
-                  ? `${stats.matched}/${stats.totalToMatch}`
-                  : stats.matched
-              }
-            />
-            <Stat label="תוצאות" value={jobsToShow.length} />
+          {/* Stats Row */}
+          <section className="grid grid-cols-2 md:grid-cols-4 gap-gutter">
+            <StatCard icon="work_history" label="משרות שנמצאו" value={stats.fetched} />
+            <StatCard icon="filter_alt" label="סוננו על ידי AI" value={stats.filtered} />
+            <StatCard icon="psychology" label="נותחו לעומק" value={stats.totalToMatch > 0 ? `${stats.matched}/${stats.totalToMatch}` : stats.matched} />
+            <StatCard icon="stars" label="התאמה מעל 80%" value={jobsToShow.length} accent />
           </section>
 
-          <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-            <div className="glass rounded-lg p-5">
-              <div className="flex items-center gap-2">
-                <Radar className="h-4 w-4 text-green-400" />
-                <h2 className="text-sm font-semibold text-white">תהליך החיפוש</h2>
+          {/* Search plan */}
+          {searchPlan && (
+            <section
+              className="glass-card rounded-xl p-gutter"
+              style={{ boxShadow: "0 4px 12px rgba(6,78,59,0.04)" }}
+            >
+              <div className="flex items-center gap-2 mb-stack-md">
+                <span className="material-symbols-outlined text-primary text-[20px]">location_on</span>
+                <h3 className="font-display text-h3 text-on-surface">תוכנית החיפוש</h3>
               </div>
-              <div className="mt-4 flex flex-col gap-3">
-                {processLogs.map((log) => (
-                  <div key={log.id} className="rounded-lg border border-white/10 bg-black/15 p-3">
-                    <div className="flex items-center gap-2 text-sm font-medium text-white">
-                      {log.state === "active" ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-green-400" />
-                      ) : log.state === "error" ? (
-                        <AlertCircle className="h-4 w-4 text-red-300" />
-                      ) : (
-                        <CheckCircle2 className="h-4 w-4 text-green-400" />
-                      )}
-                      {log.label}
-                    </div>
-                    {log.detail && (
-                      <p className="mt-1 text-xs leading-5 text-slate-500">{log.detail}</p>
-                    )}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-stack-sm mb-stack-md">
+                {[
+                  { label: "אזור", value: searchPlan.location },
+                  { label: "עבודה", value: workplaceLabel(searchPlan.workplace) },
+                  { label: "יעד", value: searchPlan.limit },
+                  { label: "ניסיון", value: searchPlan.experience },
+                ].map((item) => (
+                  <div key={item.label} className="bg-surface-container rounded-lg p-stack-sm border border-outline-variant">
+                    <p className="text-metadata text-on-surface-variant">{item.label}</p>
+                    <p className="text-body-sm font-semibold text-on-surface mt-0.5">{item.value}</p>
                   </div>
                 ))}
               </div>
-            </div>
-
-            <div className="glass rounded-lg p-5">
-              <div className="flex items-center gap-2">
-                <Search className="h-4 w-4 text-green-400" />
-                <h2 className="text-sm font-semibold text-white">פרטי החיפוש</h2>
-              </div>
-
-              <div className="mt-4 flex flex-col gap-4">
-                {searchPlan && (
-                  <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                    <MiniStat label="אזור" value={searchPlan.location} />
-                    <MiniStat label="אופן עבודה" value={workplaceLabel(searchPlan.workplace)} />
-                    <MiniStat label="יעד שליפה" value={searchPlan.limit} />
-                    <MiniStat label="רמת ניסיון" value={searchPlan.experience} />
+              {searchPlan.keywords.length > 0 && (
+                <div className="mb-stack-sm">
+                  <p className="text-metadata text-on-surface-variant mb-2">שאילתות שנשלחו לחיפוש:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {searchPlan.keywords.map((k) => (
+                      <span key={k} className="px-3 py-1 bg-secondary-fixed/10 text-secondary border border-secondary/20 rounded-full text-metadata">{k}</span>
+                    ))}
                   </div>
-                )}
-
-                {searchPlan && (
-                  <TagGroup title="מילות חיפוש ל-Apify" items={searchPlan.keywords} />
-                )}
-                {extractedTerms.length > 0 && (
-                  <TagGroup title="מה AI חילץ מהפרופיל" items={extractedTerms} />
-                )}
-
-                {seniority && (
-                  <p className="text-xs text-slate-500">
-                    רמת ניסיון מזוהה:{" "}
-                    <span className="text-slate-300">{seniority}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {status === "loading" && (
-            <div className="flex items-center gap-2 text-sm text-slate-400">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              החיפוש עדיין רץ. משרות שעוברות התאמה טובה יופיעו כאן תוך כדי.
-            </div>
+                </div>
+              )}
+              {extractedTerms.length > 0 && (
+                <div>
+                  <p className="text-metadata text-on-surface-variant mb-2">מה AI חילץ מהפרופיל:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {extractedTerms.map((t) => (
+                      <span key={t} className="px-3 py-1 bg-surface-container-high text-on-surface-variant border border-outline-variant rounded-full text-metadata">{t}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
           )}
 
-          <section className="flex flex-col gap-3">
-            {jobsToShow.length === 0 && status === "done" ? (
-              <div className="glass rounded-lg p-6 text-sm text-slate-300">
-                לא נמצאו משרות שעברו את סף ההתאמה. אפשר לשנות מיקום או אופן עבודה ולהריץ שוב.
+          {/* Job Results */}
+          <section className="flex flex-col gap-stack-lg">
+            {status === "done" && jobsToShow.length === 0 && maybeJobs.length === 0 ? (
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter text-center">
+                <p className="text-body-md font-medium text-on-surface">לא נמצאו משרות מתאימות.</p>
+                <p className="mt-1 text-body-sm text-on-surface-variant">נסה לשנות אזור, סוג עבודה, או להרחיב את הפרופיל המסונן.</p>
               </div>
             ) : (
-              jobsToShow.map((job, index) => (
-                <article
-                  key={`${job.url}-${index}`}
-                  className={`glass glass-hover flex flex-col gap-4 rounded-lg p-5 ${
-                    selectedJob?.url === job.url ? "border-green-500/40" : ""
-                  }`}
-                >
-                  <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5">
-                        <BriefcaseBusiness className="h-5 w-5 text-green-400" />
-                      </div>
-                      <div>
-                        <h2 className="text-base font-semibold text-white">{job.title}</h2>
-                        <p className="text-sm text-slate-400">
-                          {job.company}
-                          {job.location ? ` · ${job.location}` : ""}
-                        </p>
-                      </div>
+              <>
+                {/* Top Matches */}
+                {jobsToShow.length > 0 && (
+                  <div className="flex flex-col gap-stack-md">
+                    <div className="flex items-center gap-3">
+                      <span className="material-symbols-outlined text-secondary">check_circle</span>
+                      <h2 className="font-display text-h2 text-on-surface">התאמות מובילות</h2>
+                      <span className="px-3 py-1 bg-secondary-fixed/20 text-secondary border border-secondary/30 rounded-full text-label-caps font-bold">מעל 80%</span>
                     </div>
-                    <div
-                      className={`self-start rounded-lg border px-3 py-1.5 text-sm font-bold ${scoreTone(job.score)}`}
-                    >
-                      {Math.round(job.score * 100)}%
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-gutter">
+                      {jobsToShow.map((job, index) => (
+                        <JobCard
+                          key={`top-${job.url}-${index}`}
+                          job={job}
+                          rank={("rank" in job ? (job as MatchedJob).rank : null) ?? index + 1}
+                          isTop
+                          selectedUrl={selectedJobUrl}
+                          onSelect={setSelectedJobUrl}
+                          session={session}
+                        />
+                      ))}
                     </div>
                   </div>
+                )}
 
-                  <p className="text-sm leading-6 text-slate-300">{job.reason}</p>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedJobUrl(selectedJob?.url === job.url ? null : job.url)}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-green-500/30 hover:text-green-300"
-                    >
-                      <FileText className="h-4 w-4" />
-                      מסך משרה
-                    </button>
-                    {session && (
-                      <button
-                        type="button"
-                        onClick={() => downloadProfilePdf(session.profile, job)}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-sm font-semibold text-black transition-colors hover:bg-green-400"
-                      >
-                        <Download className="h-4 w-4" />
-                        צור קורות חיים מותאמים
-                      </button>
-                    )}
-                    <a
-                      href={job.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm font-medium text-green-400 transition-colors hover:border-green-500/30 hover:text-green-300"
-                    >
-                      פתח משרה
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
+                {status === "loading" && livePreview.length === 0 && (
+                  <div className="flex items-center gap-2 text-body-sm text-on-surface-variant">
+                    <span className="material-symbols-outlined text-secondary animate-spin" style={{ animationDuration: "1s" }}>progress_activity</span>
+                    משרות עם התאמה מעל 80% יופיעו כאן תוך כדי הניתוח.
                   </div>
+                )}
 
-                  {selectedJob?.url === job.url && <JobDetail job={job} />}
-                </article>
-              ))
+                {/* Maybe Jobs */}
+                {maybeJobs.length > 0 && (
+                  <div className="flex flex-col gap-stack-md">
+                    <div className="flex items-center gap-3">
+                      <span className="material-symbols-outlined text-on-surface-variant">warning</span>
+                      <h2 className="font-display text-h2 text-on-surface">שווה לבדוק</h2>
+                      <span className="px-3 py-1 bg-surface-container-high text-on-surface-variant border border-outline-variant rounded-full text-label-caps font-bold">65–79%</span>
+                    </div>
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-gutter">
+                      {maybeJobs.map((job, index) => (
+                        <JobCard
+                          key={`maybe-${job.url}-${index}`}
+                          job={job}
+                          rank={("rank" in job ? (job as MatchedJob).rank : null) ?? index + 1}
+                          isTop={false}
+                          selectedUrl={selectedJobUrl}
+                          onSelect={setSelectedJobUrl}
+                          session={session}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </section>
         </>
@@ -720,129 +509,172 @@ export default function LiveJobSearch({
   );
 }
 
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function StatCard({ icon, label, value, accent }: { icon: string; label: string; value: number | string; accent?: boolean }) {
+  return (
+    <div
+      className={[
+        "glass-card rounded-xl p-stack-md flex items-center gap-stack-md",
+        accent ? "border-secondary/30 ai-glow bg-surface-container-lowest" : "",
+      ].join(" ")}
+      style={{ boxShadow: "0 4px 12px rgba(6,78,59,0.04)" }}
+    >
+      <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${accent ? "bg-secondary-container/20 text-secondary" : "bg-surface-container text-primary"}`}>
+        <span className="material-symbols-outlined" style={accent ? { fontVariationSettings: "'FILL' 1" } : {}}>{icon}</span>
+      </div>
+      <div>
+        <p className="text-metadata text-on-surface-variant">{label}</p>
+        <p className={`font-display text-h2 ${accent ? "text-secondary" : "text-on-surface"}`}>{value}</p>
+      </div>
+    </div>
+  );
+}
+
+type JobCardProps = {
+  job: LiveJob | MatchedJob;
+  rank: number;
+  isTop: boolean;
+  selectedUrl: string | null;
+  onSelect: (url: string | null) => void;
+  session: ReturnType<typeof useDashboard>["session"];
+};
+
+function JobCard({ job, rank, isTop, selectedUrl, onSelect, session }: JobCardProps) {
+  const isSelected = selectedUrl === job.url;
+  const color = scoreColor(job.score);
+  const pct = Math.round(job.score * 100);
+
+  const rankBg = isTop
+    ? rank === 1 ? "bg-secondary text-on-secondary"
+    : rank <= 3 ? "bg-secondary/80 text-on-secondary"
+    : "bg-secondary-fixed/20 text-secondary border border-secondary/30"
+    : "bg-surface-container-high text-on-surface-variant border border-outline-variant";
+
+  return (
+    <article
+      className={[
+        "glass-card rounded-xl p-gutter flex flex-col hover:shadow-card-hover transition-shadow relative overflow-hidden",
+        isTop ? "border-l-4 border-l-secondary" : "",
+        isSelected ? "ring-2 ring-secondary/30" : "",
+      ].join(" ")}
+    >
+      {isTop && <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-secondary-fixed to-transparent opacity-20 pointer-events-none" />}
+
+      <div className="flex justify-between items-start mb-stack-md">
+        <div className="flex gap-stack-md items-start">
+          {/* Rank circle */}
+          <div className={`w-9 h-9 rounded-full flex items-center justify-center text-body-sm font-bold shrink-0 ${rankBg}`}>
+            {rank}
+          </div>
+          <div>
+            <h3 className="font-display text-h3 text-on-surface">{job.title}</h3>
+            <p className="text-body-sm text-on-surface-variant">{job.company}{job.location ? ` · ${job.location}` : ""}</p>
+          </div>
+        </div>
+        {/* Score badge */}
+        <div className={`flex flex-col items-center px-3 py-2 rounded-lg border ${color.bg} ${color.border}`}>
+          <span className="text-label-caps text-on-surface-variant uppercase tracking-wider">AI Match</span>
+          <span className={`font-display text-h2 ${color.text}`}>{pct}%</span>
+        </div>
+      </div>
+
+      {/* Reason */}
+      <p className="text-body-sm text-on-surface-variant mb-stack-md flex-1">{job.reason}</p>
+
+      {/* Actions */}
+      <div className="flex gap-stack-sm border-t border-outline-variant pt-stack-sm mt-auto flex-wrap">
+        <button
+          type="button"
+          onClick={() => onSelect(isSelected ? null : job.url)}
+          className="flex-1 bg-transparent border border-primary text-primary text-body-sm py-2 rounded-lg hover:bg-surface-container-lowest transition-colors"
+        >
+          פרטי התאמה
+        </button>
+        {session && (
+          <button
+            type="button"
+            onClick={() => downloadProfilePdf(session.profile, job)}
+            className="flex-1 bg-[#10b981] text-white text-body-sm py-2 rounded-lg hover:bg-[#059669] transition-colors flex items-center justify-center gap-2"
+          >
+            <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
+            צור CV מותאם
+          </button>
+        )}
+        <a
+          href={job.url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-1 border border-outline-variant text-on-surface-variant px-3 py-2 rounded-lg text-body-sm hover:bg-surface-container transition-colors"
+        >
+          <span className="material-symbols-outlined text-[18px]">open_in_new</span>
+          פתח
+        </a>
+      </div>
+
+      {/* Expanded detail */}
+      {isSelected && <JobDetail job={job as LiveJob} />}
+    </article>
+  );
+}
+
 function JobDetail({ job }: { job: LiveJob }) {
+  const pct = Math.round(job.score * 100);
   return (
-    <div className="mt-1 border-t border-white/10 pt-4">
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-lg border border-white/10 bg-black/15 p-4">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-white">פירוק התאמה מול דרישות המשרה</h3>
-            <span className={`rounded-lg border px-3 py-1 text-sm font-bold ${scoreTone(job.score)}`}>
-              {Math.round(job.score * 100)}%
-            </span>
+    <div className="mt-stack-md border-t border-outline-variant pt-stack-md">
+      <div className="flex flex-col lg:flex-row gap-gutter">
+        {/* Left: Requirements breakdown */}
+        <div className="lg:w-2/3 bg-surface-container-lowest rounded-xl border border-outline-variant p-stack-md">
+          <div className="flex items-center justify-between mb-stack-md">
+            <h3 className="font-display text-h3 text-on-surface">פירוק דרישות</h3>
+            {/* Circular score */}
+            <div className="relative w-16 h-16">
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                <path className="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeDasharray="100, 100" strokeWidth="3" />
+                <path className="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeDasharray={`${pct}, 100`} strokeLinecap="round" strokeWidth="3" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-display text-body-sm font-bold text-primary">{pct}%</span>
+              </div>
+            </div>
           </div>
-
-          <div className="mt-4 flex flex-col gap-3">
-            {job.fit.requirements.length > 0 ? (
-              job.fit.requirements.map((item, index) => (
-                <div
-                  key={`${item.requirement}-${index}`}
-                  className="rounded-lg border border-white/10 bg-white/[0.03] p-3"
-                >
-                  <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
-                    <p className="text-sm font-medium text-white">{item.requirement}</p>
-                    <span
-                      className={`shrink-0 rounded-md border px-2 py-0.5 text-xs font-bold ${requirementTone(item.status)}`}
-                    >
-                      {requirementLabel(item.status)}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-5 text-slate-400">{item.evidence}</p>
+          <div className="flex flex-col gap-2">
+            {job.fit.requirements.length > 0 ? job.fit.requirements.map((item, i) => (
+              <div key={`${item.requirement}-${i}`} className="rounded-lg border border-outline-variant bg-surface p-stack-sm">
+                <div className="flex flex-col gap-1 md:flex-row md:items-start md:justify-between">
+                  <p className="text-body-sm font-medium text-on-surface">{item.requirement}</p>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-metadata font-bold ${requirementTone(item.status)}`}>
+                    {requirementLabel(item.status)}
+                  </span>
                 </div>
-              ))
-            ) : (
-              <p className="text-sm text-slate-400">
-                אין עדיין פירוק דרישות למשרה הזו. חיפוש חדש יפיק פירוט מלא.
-              </p>
-            )}
+                <p className="mt-1 text-metadata text-on-surface-variant leading-5">{item.evidence}</p>
+              </div>
+            )) : <p className="text-body-sm text-on-surface-variant">אין פירוק דרישות למשרה הזו.</p>}
           </div>
         </div>
 
-        <div className="flex flex-col gap-4">
-          <InsightList
-            icon={<ShieldCheck className="h-4 w-4 text-green-400" />}
-            title="חוזקות"
-            items={job.fit.strengths}
-          />
-          <InsightList
-            icon={<TriangleAlert className="h-4 w-4 text-yellow-300" />}
-            title="פערים"
-            items={job.fit.gaps}
-          />
-          <InsightList
-            icon={<FileText className="h-4 w-4 text-sky-300" />}
-            title="מה לשפר לפני הגשה"
-            items={job.fit.recommendations}
-          />
+        {/* Right: Strengths / Gaps / Recommendations */}
+        <div className="lg:w-1/3 flex flex-col gap-stack-md">
+          <InsightBlock icon="thumb_up" iconColor="text-secondary" title="חוזקות" items={job.fit.strengths} />
+          <InsightBlock icon="trending_down" iconColor="text-tertiary" title="פערים" items={job.fit.gaps} />
+          <InsightBlock icon="lightbulb" iconColor="text-primary" title="המלצות לשיפור" items={job.fit.recommendations} />
         </div>
       </div>
     </div>
   );
 }
 
-function InsightList({
-  icon,
-  title,
-  items,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  items: string[];
-}) {
-  return (
-    <div className="rounded-lg border border-white/10 bg-black/15 p-4">
-      <div className="flex items-center gap-2">
-        {icon}
-        <h3 className="text-sm font-semibold text-white">{title}</h3>
-      </div>
-      {items.length > 0 ? (
-        <ul className="mt-3 flex flex-col gap-2">
-          {items.map((item, index) => (
-            <li key={`${item}-${index}`} className="text-sm leading-6 text-slate-300">
-              {item}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-3 text-sm text-slate-500">אין פריטים להצגה.</p>
-      )}
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="glass rounded-lg p-4">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-white">{value}</p>
-    </div>
-  );
-}
-
-function MiniStat({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 text-sm font-semibold text-white">{value}</p>
-    </div>
-  );
-}
-
-function TagGroup({ title, items }: { title: string; items: string[] }) {
+function InsightBlock({ icon, iconColor, title, items }: { icon: string; iconColor: string; title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
-    <div>
-      <p className="mb-2 text-xs font-semibold text-slate-500">{title}</p>
-      <div className="flex flex-wrap gap-2">
-        {items.map((item) => (
-          <span
-            key={item}
-            className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300"
-          >
-            {item}
-          </span>
-        ))}
+    <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-stack-md">
+      <div className="flex items-center gap-2 mb-stack-sm">
+        <span className={`material-symbols-outlined text-[18px] ${iconColor}`}>{icon}</span>
+        <h4 className="text-metadata font-bold text-on-surface">{title}</h4>
       </div>
+      <ul className="flex flex-col gap-1">
+        {items.map((item, i) => <li key={`${item}-${i}`} className="text-body-sm text-on-surface-variant">{item}</li>)}
+      </ul>
     </div>
   );
 }

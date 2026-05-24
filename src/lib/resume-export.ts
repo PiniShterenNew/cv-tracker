@@ -59,6 +59,14 @@ function skillAppearsInJob(skillName: string, job?: ResumeJob): boolean {
   return jobText.includes(normalize(skillName));
 }
 
+function getMatchedRequirements(job?: ResumeJob): string[] {
+  if (!job) return [];
+  return job.fit.requirements
+    .filter((item) => item.status === "match" || item.status === "partial")
+    .map((item) => item.requirement)
+    .slice(0, 5);
+}
+
 function rankHighlights(highlights: string[], jobTerms: string[]): string[] {
   return [...highlights]
     .sort((a, b) => {
@@ -98,6 +106,15 @@ function renderSummary(profile: CandidateProfile, job?: ResumeJob): string {
     .join(". ");
 
   return `<section><h2>Profile</h2><p>${escapeHtml(summary)}.</p></section>`;
+}
+
+function renderTargetFit(job?: ResumeJob): string {
+  const requirements = getMatchedRequirements(job);
+  if (!job || requirements.length === 0) return "";
+  return `<section class="fit">
+    <h2>Role Fit</h2>
+    <ul>${requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+  </section>`;
 }
 
 function renderSkills(profile: CandidateProfile, job?: ResumeJob): string {
@@ -189,7 +206,7 @@ function buildResumeHtml(profile: CandidateProfile, job?: ResumeJob): string {
   const target = job
     ? `<div class="target"><strong>Target role:</strong> ${escapeHtml(job.title)} at ${escapeHtml(
         job.company
-      )} | Match ${Math.round(job.score * 100)}%</div>`
+      )} | Evidence-based match ${Math.round(job.score * 100)}%</div>`
     : "";
 
   return `<!doctype html>
@@ -203,7 +220,7 @@ function buildResumeHtml(profile: CandidateProfile, job?: ResumeJob): string {
     body {
       margin: 0;
       color: #111827;
-      background: #f8fafc;
+      background: #e0f2fe;
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.42;
     }
@@ -213,10 +230,10 @@ function buildResumeHtml(profile: CandidateProfile, job?: ResumeJob): string {
       margin: 0 auto;
       background: #ffffff;
       padding: 18mm;
-      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 20px 60px rgba(12, 74, 110, 0.18);
     }
     header {
-      border-bottom: 2px solid #0f172a;
+      border-bottom: 3px solid #0369a1;
       padding-bottom: 14px;
       margin-bottom: 18px;
     }
@@ -237,7 +254,7 @@ function buildResumeHtml(profile: CandidateProfile, job?: ResumeJob): string {
     .target {
       margin-top: 12px;
       padding: 8px 10px;
-      border-left: 4px solid #0284c7;
+      border-left: 4px solid #22c55e;
       background: #f0f9ff;
       color: #0c4a6e;
       font-size: 12px;
@@ -248,7 +265,7 @@ function buildResumeHtml(profile: CandidateProfile, job?: ResumeJob): string {
     }
     h2 {
       margin: 0 0 8px;
-      color: #0f172a;
+      color: #0369a1;
       font-size: 12px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -286,6 +303,16 @@ function buildResumeHtml(profile: CandidateProfile, job?: ResumeJob): string {
       margin: 3px 0;
       font-size: 12px;
     }
+    .fit {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      padding: 10px 12px;
+    }
+    .fit ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 18px;
+    }
     .actions {
       position: sticky;
       top: 0;
@@ -317,9 +344,10 @@ function buildResumeHtml(profile: CandidateProfile, job?: ResumeJob): string {
     <header>
       <h1>${escapeHtml(basics.name ?? "Candidate")}</h1>
       <div class="contact">${renderContact(profile)}</div>
-      ${target}
+    ${target}
     </header>
     ${renderSummary(profile, job)}
+    ${renderTargetFit(job)}
     ${renderSkills(profile, job)}
     <section>
       <h2>Experience</h2>

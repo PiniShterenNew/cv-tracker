@@ -1,64 +1,50 @@
 "use client";
 
 import type { CandidateProfile } from "@/lib/candidate-profile";
-import { User, Mail, Phone, MapPin, Linkedin, Github, Globe, Tag, Download } from "lucide-react";
 import { downloadProfilePdf } from "@/lib/resume-export";
 import SkillsGrid from "./SkillsGrid";
 import ExperienceList from "./ExperienceList";
 import AnalysisPanel from "./AnalysisPanel";
+import ProfileQuestions from "./ProfileQuestions";
 
 interface Props {
   profile: CandidateProfile;
   onReset: () => void;
 }
 
-function ContactItem({
-  icon,
-  value,
-}: {
-  icon: React.ReactNode;
-  value: string | null;
-}) {
+function ContactItem({ icon, value, href }: { icon: string; value: string | null; href?: string }) {
   if (!value) return null;
-  return (
-    <div className="flex items-center gap-2 text-sm text-slate-400">
-      <span className="text-slate-500">{icon}</span>
-      <span>{value}</span>
-    </div>
+  const content = (
+    <span className="flex items-center gap-1.5 text-body-sm text-on-surface-variant hover:text-primary transition-colors">
+      <span className="material-symbols-outlined text-[16px]">{icon}</span>
+      <span className="truncate max-w-[180px]">{value}</span>
+    </span>
   );
+  if (href) return <a href={href} target="_blank" rel="noreferrer">{content}</a>;
+  return <div>{content}</div>;
 }
 
 function DomainBadge({ domain }: { domain: CandidateProfile["profile"]["classification"]["domain"] }) {
   if (!domain) return null;
   const colors: Record<string, string> = {
-    frontend: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    backend: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-    fullstack: "bg-green-500/10 text-green-400 border-green-500/20",
+    frontend: "bg-surface-container-high text-on-surface border border-outline",
+    backend: "bg-primary-container/20 text-primary-container border border-primary-container/30",
+    fullstack: "bg-secondary-fixed/20 text-secondary border border-secondary/30",
   };
   return (
-    <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${colors[domain] ?? ""}`}>
+    <span className={`px-3 py-1 rounded-full text-metadata font-bold ${colors[domain] ?? "bg-surface-container-high text-on-surface-variant border border-outline-variant"}`}>
       {domain.charAt(0).toUpperCase() + domain.slice(1)}
-    </span>
-  );
-}
-
-function SeniorityBadge({
-  seniority,
-}: {
-  seniority: CandidateProfile["profile"]["classification"]["seniority"];
-}) {
-  if (!seniority) return null;
-  return (
-    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 capitalize">
-      {seniority}
     </span>
   );
 }
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="glass rounded-lg p-6 flex flex-col gap-4">
-      <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-500">{title}</h2>
+    <div
+      className="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter flex flex-col gap-stack-md"
+      style={{ boxShadow: "0 4px 12px rgba(6,78,59,0.04)" }}
+    >
+      <h2 className="text-label-caps text-on-surface-variant uppercase">{title}</h2>
       {children}
     </div>
   );
@@ -69,96 +55,98 @@ export default function ProfileResult({ profile, onReset }: Props) {
     profile.profile;
 
   return (
-    <div className="w-full flex flex-col gap-6">
-      {/* Header */}
-      <div className="glass rounded-lg p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-500/10 ring-1 ring-green-500/20">
-                <User className="w-5 h-5 text-green-400" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-white">
-                  {basics.name ?? "Unknown Candidate"}
-                </h1>
-                <div className="flex items-center gap-2 mt-1">
-                  <DomainBadge domain={classification.domain} />
-                  <SeniorityBadge seniority={classification.seniority} />
-                  {classification.confidence > 0 && (
-                    <span className="text-xs text-slate-500">
-                      {Math.round(classification.confidence * 100)}% confidence
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
+    <div className="w-full flex flex-col gap-gutter">
+      {/* Header Card */}
+      <div
+        className="glass-card rounded-xl p-gutter relative overflow-hidden"
+        style={{ boxShadow: "0 4px 12px rgba(6,78,59,0.04)" }}
+      >
+        <div className="absolute -right-20 -top-20 w-64 h-64 bg-secondary-fixed/20 rounded-full blur-3xl z-0 pointer-events-none" />
 
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <ContactItem icon={<Mail className="w-3.5 h-3.5" />} value={basics.email} />
-              <ContactItem icon={<Phone className="w-3.5 h-3.5" />} value={basics.phone} />
-              <ContactItem icon={<MapPin className="w-3.5 h-3.5" />} value={basics.location} />
-              <ContactItem icon={<Linkedin className="w-3.5 h-3.5" />} value={basics.linkedin} />
-              <ContactItem icon={<Github className="w-3.5 h-3.5" />} value={basics.github} />
-              <ContactItem icon={<Globe className="w-3.5 h-3.5" />} value={basics.website} />
+        <div className="flex flex-col md:flex-row items-start justify-between gap-gutter z-10 relative">
+          <div className="flex items-start gap-stack-md">
+            {/* Avatar */}
+            <div className="w-16 h-16 rounded-xl bg-surface-container border-2 border-outline-variant flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-primary" style={{ fontSize: "32px" }}>person</span>
+            </div>
+            <div className="flex flex-col gap-stack-sm">
+              <h1 className="font-display text-h1 text-on-surface">
+                {basics.name ?? "מועמד לא ידוע"}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <DomainBadge domain={classification.domain} />
+                {classification.seniority && (
+                  <span className="px-3 py-1 rounded-full text-metadata bg-surface-container-high text-on-surface-variant border border-outline-variant capitalize">
+                    {classification.seniority}
+                  </span>
+                )}
+                {classification.confidence > 0 && (
+                  <span className="text-metadata text-on-surface-variant">
+                    {Math.round(classification.confidence * 100)}% ביטחון
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
+                <ContactItem icon="mail" value={basics.email} href={basics.email ? `mailto:${basics.email}` : undefined} />
+                <ContactItem icon="phone" value={basics.phone} />
+                <ContactItem icon="location_on" value={basics.location} />
+                <ContactItem icon="link" value={basics.linkedin} href={basics.linkedin ?? undefined} />
+                <ContactItem icon="code" value={basics.github} href={basics.github ?? undefined} />
+                <ContactItem icon="language" value={basics.website} href={basics.website ?? undefined} />
+              </div>
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-stack-sm shrink-0">
             <button
               onClick={() => downloadProfilePdf(profile)}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-green-500 px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-green-400"
+              className="inline-flex items-center gap-2 bg-primary-container text-on-primary px-4 py-2 rounded-lg text-body-sm font-medium hover:bg-surface-tint transition-colors"
             >
-              <Download className="h-3.5 w-3.5" />
+              <span className="material-symbols-outlined text-[18px]">download</span>
               הורד PDF
             </button>
             <button
               onClick={onReset}
-              className="cursor-pointer text-xs text-slate-500 underline underline-offset-2 transition-colors hover:text-white"
+              className="text-body-sm text-on-surface-variant underline underline-offset-2 hover:text-primary transition-colors"
             >
-              Start over
+              התחל מחדש
             </button>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left column */}
-        <div className="lg:col-span-2 flex flex-col gap-6">
-          <SectionCard title="Skills">
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+        {/* Left column — 2/3 */}
+        <div className="lg:col-span-2 flex flex-col gap-gutter">
+          <SectionCard title="כישורים">
             <SkillsGrid skills={skills} />
           </SectionCard>
 
-          <SectionCard title={`Experience (${experience.length})`}>
+          <SectionCard title={`ניסיון תעסוקתי (${experience.length})`}>
             <ExperienceList experience={experience} />
           </SectionCard>
 
           {projects.length > 0 && (
-            <SectionCard title={`Projects (${projects.length})`}>
-              <div className="flex flex-col gap-4">
+            <SectionCard title={`פרויקטים (${projects.length})`}>
+              <div className="flex flex-col gap-stack-md">
                 {projects.map((p, i) => (
-                  <div key={i} className="glass rounded-lg p-4 flex flex-col gap-2">
-                    <p className="font-semibold text-white text-sm">{p.name ?? "Unnamed"}</p>
-                    {p.description && (
-                      <p className="text-slate-400 text-sm">{p.description}</p>
-                    )}
+                  <div key={i} className="bg-surface-container-low border border-outline-variant rounded-xl p-stack-md flex flex-col gap-2">
+                    <p className="font-display text-h3 text-on-surface">{p.name ?? "ללא שם"}</p>
+                    {p.description && <p className="text-body-sm text-on-surface-variant">{p.description}</p>}
                     {p.tech.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
-                        {p.tech.map((t) => (
-                          <span
-                            key={t}
-                            className="px-2 py-0.5 rounded-md text-xs bg-white/5 text-slate-400 border border-white/10"
-                          >
-                            {t}
-                          </span>
+                        {p.tech.slice(0, 5).map((t) => (
+                          <span key={t} className="px-2 py-0.5 rounded-full text-metadata bg-secondary-fixed/10 text-secondary border border-secondary/20">{t}</span>
                         ))}
                       </div>
                     )}
                     {p.highlights.length > 0 && (
-                      <ul className="flex flex-col gap-1">
+                      <ul className="flex flex-col gap-1 mt-1">
                         {p.highlights.map((h, j) => (
-                          <li key={j} className="text-sm text-slate-300 flex gap-2">
-                            <span className="text-green-500 mt-0.5 shrink-0">›</span>
+                          <li key={j} className="text-body-sm text-on-surface-variant flex gap-2">
+                            <span className="text-secondary mt-0.5 shrink-0">›</span>
                             <span>{h}</span>
                           </li>
                         ))}
@@ -171,22 +159,24 @@ export default function ProfileResult({ profile, onReset }: Props) {
           )}
         </div>
 
-        {/* Right column */}
-        <div className="flex flex-col gap-6">
-          <SectionCard title="Analysis">
+        {/* Right column — 1/3 */}
+        <div className="flex flex-col gap-gutter">
+          <ProfileQuestions profile={profile} />
+
+          <SectionCard title="ניתוח">
             <AnalysisPanel analysis={profile.analysis} />
           </SectionCard>
 
           {education.length > 0 && (
-            <SectionCard title="Education">
-              <div className="flex flex-col gap-3">
+            <SectionCard title="השכלה">
+              <div className="flex flex-col gap-stack-md">
                 {education.map((edu, i) => (
-                  <div key={i} className="flex flex-col gap-1">
-                    <p className="font-medium text-white text-sm">{edu.degree ?? "—"}</p>
-                    <p className="text-slate-400 text-sm">{edu.institution ?? "—"}</p>
+                  <div key={i} className="flex flex-col gap-0.5">
+                    <p className="font-display text-h3 text-on-surface">{edu.degree ?? "—"}</p>
+                    <p className="text-body-sm text-on-surface-variant">{edu.institution ?? "—"}</p>
                     {(edu.startDate || edu.endDate) && (
-                      <p className="text-xs text-slate-500">
-                        {edu.startDate} – {edu.endDate ?? "Present"}
+                      <p className="text-metadata text-on-surface-variant">
+                        {edu.startDate} – {edu.endDate ?? "עד היום"}
                       </p>
                     )}
                   </div>
@@ -196,16 +186,16 @@ export default function ProfileResult({ profile, onReset }: Props) {
           )}
 
           {certifications.length > 0 && (
-            <SectionCard title="Certifications">
-              <div className="flex flex-col gap-3">
+            <SectionCard title="הסמכות">
+              <div className="flex flex-col gap-stack-md">
                 {certifications.map((c, i) => (
                   <div key={i} className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-2">
-                      <Tag className="w-3.5 h-3.5 text-green-400 shrink-0" />
-                      <p className="text-sm text-white font-medium">{c.name ?? "—"}</p>
+                      <span className="material-symbols-outlined text-secondary text-[16px]">verified</span>
+                      <p className="text-body-sm text-on-surface font-medium">{c.name ?? "—"}</p>
                     </div>
-                    {c.issuer && <p className="text-xs text-slate-400 pl-5">{c.issuer}</p>}
-                    {c.date && <p className="text-xs text-slate-500 pl-5">{c.date}</p>}
+                    {c.issuer && <p className="text-metadata text-on-surface-variant pr-6">{c.issuer}</p>}
+                    {c.date && <p className="text-metadata text-on-surface-variant pr-6">{c.date}</p>}
                   </div>
                 ))}
               </div>
@@ -213,12 +203,12 @@ export default function ProfileResult({ profile, onReset }: Props) {
           )}
 
           {languagesSpoken.length > 0 && (
-            <SectionCard title="Languages Spoken">
+            <SectionCard title="שפות">
               <div className="flex flex-wrap gap-2">
                 {languagesSpoken.map((l, i) => (
-                  <div key={i} className="glass flex flex-col gap-0.5 rounded-lg px-3 py-2">
-                    <p className="text-sm font-medium text-white">{l.language ?? "—"}</p>
-                    {l.level && <p className="text-xs text-slate-500">{l.level}</p>}
+                  <div key={i} className="bg-surface-container border border-outline-variant rounded-lg px-3 py-2">
+                    <p className="text-body-sm font-medium text-on-surface">{l.language ?? "—"}</p>
+                    {l.level && <p className="text-metadata text-on-surface-variant">{l.level}</p>}
                   </div>
                 ))}
               </div>

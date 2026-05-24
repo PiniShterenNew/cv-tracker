@@ -336,11 +336,26 @@ function trimForStorage(job: Job & MatchResult): Job & MatchResult {
   };
 }
 
-export function rankTopMatches(results: (Job & MatchResult)[], minimumScore = 0.6): MatchedJob[] {
-  return results
+export type RankedResults = {
+  topJobs: MatchedJob[];
+  maybeJobs: MatchedJob[];
+};
+
+export function rankTopMatches(results: (Job & MatchResult)[], minimumScore = 0.8): RankedResults {
+  const sorted = results.slice().sort((a, b) => b.score - a.score);
+
+  const topJobs = sorted
     .filter((job) => job.score >= minimumScore)
-    .sort((a, b) => b.score - a.score)
+    .slice(0, 10)
     .map((job, index) => ({ ...trimForStorage(job), rank: index + 1 }));
+
+  const topUrls = new Set(topJobs.map((job) => job.url));
+  const maybeJobs = sorted
+    .filter((job) => job.score >= 0.65 && job.score < minimumScore && !topUrls.has(job.url))
+    .slice(0, 10)
+    .map((job, index) => ({ ...trimForStorage(job), rank: index + 1 }));
+
+  return { topJobs, maybeJobs };
 }
 
 export async function mapWithConcurrency<T, R>(

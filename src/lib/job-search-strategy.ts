@@ -7,6 +7,7 @@ export type SearchOptions = {
   location: string;
   workplace: Workplace;
   limit: number;
+  seniorityOverride?: "entry" | "junior" | "mid" | "senior" | "lead" | null;
 };
 
 export type JobSearchPlan = {
@@ -93,15 +94,38 @@ function topSkill(cvAnalysis: CvAnalysis, aliases: string[]): string | null {
   return aliases.find((alias) => skills.some((skill) => skill.includes(alias))) ?? null;
 }
 
+function roleVariants(role: string): string[] {
+  const clean = role.replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  const variants = [clean];
+  if (/front[\s-]?end/i.test(clean)) variants.push("Frontend Engineer", "React Developer");
+  if (/back[\s-]?end/i.test(clean)) variants.push("Backend Engineer", "API Developer");
+  if (/full[\s-]?stack/i.test(clean)) variants.push("Full Stack Engineer", "Fullstack Developer");
+  if (/software/i.test(clean)) variants.push("Software Engineer", "Software Developer");
+  return variants;
+}
+
+function seniorityCompanionQueries(
+  domain: ReturnType<typeof getPrimaryDomain>,
+  seniority: CvAnalysis["seniority"]
+): string[] {
+  if (seniority !== "entry" && seniority !== "junior") return [];
+  if (domain === "frontend") return ["Junior Frontend Developer", "Entry Level React Developer"];
+  if (domain === "backend") return ["Junior Backend Developer", "Entry Level Software Developer"];
+  if (domain === "fullstack") return ["Junior Full Stack Developer", "Entry Level Full Stack Developer"];
+  return ["Junior Software Developer", "Entry Level Software Developer"];
+}
+
 export function buildJobSearchPlan(cvAnalysis: CvAnalysis, limit = 50): JobSearchPlan {
   const domain = getPrimaryDomain(cvAnalysis);
   const roles = cvAnalysis.targetRoles
     .filter((role) => !/\b(manager|director|leadership|recruiter|sales)\b/i.test(role))
-    .map((role) => withSeniority(role, cvAnalysis.seniority));
+    .flatMap((role) => roleVariants(withSeniority(role, cvAnalysis.seniority)));
 
   const frontendFramework = topSkill(cvAnalysis, ["react", "next.js", "nextjs", "vue", "angular"]);
   const backendRuntime = topSkill(cvAnalysis, ["node", "java", "python", "c#", ".net", "go", "php", "ruby"]);
   const language = topSkill(cvAnalysis, ["typescript", "javascript", "python", "java", "c#", "go"]);
+  const database = topSkill(cvAnalysis, ["postgresql", "mysql", "mongodb", "redis", "sql"]);
 
   const domainQueries: Record<typeof domain, string[]> = {
     frontend: [
@@ -115,6 +139,7 @@ export function buildJobSearchPlan(cvAnalysis: CvAnalysis, limit = 50): JobSearc
       "Backend Developer",
       "Software Engineer Backend",
       language ? `${language} Developer` : "",
+      database && backendRuntime ? `${backendRuntime} ${database} Developer` : "",
     ],
     fullstack: [
       frontendFramework && backendRuntime ? `${frontendFramework} ${backendRuntime} Developer` : "",
@@ -130,10 +155,13 @@ export function buildJobSearchPlan(cvAnalysis: CvAnalysis, limit = 50): JobSearc
   };
 
   return {
-    keywords: unique([...roles, ...domainQueries[domain]], 6),
+    keywords: unique(
+      [...roles, ...domainQueries[domain], ...seniorityCompanionQueries(domain, cvAnalysis.seniority)],
+      9
+    ),
     experience: getSearchExperience(cvAnalysis),
-    aiCandidateLimit: Math.min(40, Math.max(18, Math.ceil(limit * 0.65))),
-    minimumScore: cvAnalysis.seniority === "entry" || cvAnalysis.seniority === "junior" ? 0.52 : 0.56,
+    aiCandidateLimit: Math.min(100, Math.max(80, Math.ceil(limit * 1.2))),
+    minimumScore: 0.8,
   };
 }
 
@@ -158,4 +186,3 @@ export function mergeJobs(jobs: Job[], extraJobs: Job[]): Job[] {
 
   return merged;
 }
-

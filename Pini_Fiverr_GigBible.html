@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiverr Gig Bible — Revised</title>
+<style>
+  :root {
+    --bg:#f6f8fb; --card:#fff; --text:#132033; --muted:#5d6b82; --line:#dce4ee;
+    --accent:#0a7c74; --accent2:#1a5276; --accent3:#6c3483; --warn:#b45309;
+    --soft:#eef7f6; --soft2:#eff6ff; --soft3:#f5eef8; --soft4:#fff7ed; --soft5:#fdf2f8;
+    --shadow:0 10px 30px rgba(19,32,51,.08); --radius:18px; --font:"Segoe UI", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);background:linear-gradient(180deg,#f9fbfd 0%,var(--bg) 100%);color:var(--text);line-height:1.7}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 18px 64px}
+  .hero{background:linear-gradient(135deg,#0f1f33 0%,#16314f 100%);color:#fff;border-radius:24px;padding:34px 32px;box-shadow:var(--shadow);margin-bottom:18px}
+  .hero h1{margin:0 0 8px;font-size:34px}
+  .hero p{margin:0;color:#c7d3e3;max-width:980px}
+  .pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#eaf2ff;border-radius:999px;padding:7px 12px;font-size:13px}
+  .grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+  .toc,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .toc{position:sticky;top:18px;padding:18px}
+  .toc h2{margin:0 0 10px;font-size:18px}
+  .toc a{display:block;color:var(--accent2);text-decoration:none;padding:7px 0;border-bottom:1px solid #eef2f7;font-size:14px}
+  .toc a:last-child{border-bottom:0}
+  .content{min-width:0}
+  .card{padding:22px}
+  .card + .card{margin-top:18px}
+  h2{margin:0 0 12px;font-size:26px}
+  h3{margin:18px 0 10px;font-size:20px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 14px;padding-right:22px}
+  li{margin:6px 0}
+  table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:14px;margin:10px 0 16px;background:#fff}
+  th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top;text-align:right;font-size:14px}
+  th{background:#f2f6fb;font-weight:700}
+  .note{border-right:4px solid var(--accent);background:var(--soft);padding:14px 16px;border-radius:12px;margin:12px 0 16px}
+  .warn{border-right:4px solid #f59e0b;background:var(--soft4);padding:14px 16px;border-radius:12px;margin:12px 0 16px}
+  .danger{border-right:4px solid #ef4444;background:#fff1f2;padding:14px 16px;border-radius:12px;margin:12px 0 16px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{border:1px solid var(--line);border-radius:16px;background:#fbfdff;padding:14px}
+  .label{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--accent2);padding:5px 10px;border-radius:999px;margin-bottom:10px}
+  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 14px}
+  .meta{background:#f8fbff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .meta-k{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .meta-v{font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips span{background:var(--soft);border:1px solid #bfe2dd;color:var(--accent);border-radius:999px;padding:5px 10px;font-size:12px}
+  .gig-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .tagline{font-size:12px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+  .gig-head h2{margin:0 0 4px}
+  .gig-head p{margin:0;color:var(--muted)}
+  .desc{background:#0d1117;color:#d7f0ea;border-radius:14px;padding:16px 18px;white-space:normal}
+  .qa{background:var(--soft2);border:1px solid #bfd2f3;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .q{font-weight:700;color:var(--accent2);margin-bottom:6px}
+  .a{color:var(--text)}
+  .reqs,.gallery{background:#fbfdff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .footer-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin-top:18px}
+  .footer-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .small{color:var(--muted);font-size:13px}
+  @media (max-width: 960px){
+    .grid{grid-template-columns:1fr}
+    .toc{position:relative;top:auto}
+    .two-col,.meta-grid,.footer-grid{grid-template-columns:1fr}
+    .hero h1{font-size:28px}
+  }
+  @media print{
+    body{background:#fff}
+    .wrap{padding:0}
+    .toc,.card,.hero{box-shadow:none}
+    .toc{position:static}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>Fiverr Gig Bible — גרסה מתוקנת</h1>
+    <p>קובץ מסודר מחדש לפי סדר המילוי בפועל של Fiverr, עם חוקים, דיוקים, ותבניות מוכנות לכל אחד מהגיגים שלך.</p>
+    <div class="pill-row">
+      <span class="pill">Overview</span>
+      <span class="pill">Pricing</span>
+      <span class="pill">Description & FAQ</span>
+      <span class="pill">Requirements</span>
+      <span class="pill">Gallery</span>
+      <span class="pill">Publish</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <aside class="toc">
+      <h2>תוכן עניינים</h2>
+      <a href="#before">לפני שמתחילים</a>
+      <a href="#flow">סדר העבודה הנכון</a>
+      <a href="#rules">כללי Fiverr שחייבים לזכור</a>
+      <a href="#gig1">1. React + TypeScript</a>
+      <a href="#gig2">2. Next.js</a>
+      <a href="#gig3">3. Real-Time</a>
+      <a href="#gig4">4. Admin Dashboard</a>
+      <a href="#gig5">5. JWT + RBAC</a>
+      <a href="#gig6">6. RTL Hebrew / Arabic</a>
+      <a href="#gig7">7. Performance</a>
+      <a href="#final">מה לעשות עכשיו</a>
+    </aside>
+
+    <main class="content">
+      <section class="card" id="before">
+        <h2>לפני שמתחילים</h2>
+        <div class="note">
+          Fiverr מגדיר את הגיג כשירות שאתה מציע במרקטפלייס. יצירת גיגים וניהול חשבון מוכר נעשים רק מדסקטופ.
+          מגבלת הגיגים תלויה ברמת המוכר: New עד 4, Level 1 ו-2 עד 10, Top Rated עד 30.
+        </div>
+        <div class="two-col">
+          <div class="box">
+            <div class="label">מה להכין מראש</div>
+            <ul>
+              <li>שירות אחד ברור לכל גיג.</li>
+              <li>כותרת קצרה ומדויקת.</li>
+              <li>3 חבילות הגיוניות או חבילה אחת אם זה באמת שירות פשוט.</li>
+              <li>דוגמאות עבודה אמיתיות לתמונות / וידאו / PDF.</li>
+              <li>שאלות חובה מהלקוח לפני תחילת עבודה.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <div class="label">עיקרון עבודה</div>
+            <ul>
+              <li>לא מערבבים כמה שירותים שונים לאותו גיג.</li>
+              <li>לא משנים את השירות בצורה קיצונית אחרי פרסום.</li>
+              <li>לא שמים פרטי קשר בתמונות, וידאו או קבצים.</li>
+              <li>כל תוכן חייב להיות שלך או עם הרשאה מתאימה.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="flow">
+        <h2>סדר העבודה הנכון</h2>
+        <table>
+          <thead><tr><th>שלב</th><th>מה ממלאים</th><th>מה חייב להיות ברור</th></tr></thead>
+          <tbody>
+            <tr><td>1. Overview</td><td>Title, Category, Subcategory, Service Type, Metadata, Tags</td><td>מה אתה מוכר, ולמי</td></tr>
+            <tr><td>2. Pricing</td><td>עד 3 חבילות, מחיר, זמן, revisions, scope, extras</td><td>מה נכנס בכל חבילה</td></tr>
+            <tr><td>3. Description & FAQ</td><td>תיאור עד 1,200 תווים ועד 10 FAQ</td><td>הסבר חד וברור לקונה</td></tr>
+            <tr><td>4. Requirements</td><td>שאלות חובה ו-optional</td><td>מה צריך כדי להתחיל לעבוד</td></tr>
+            <tr><td>5. Gallery</td><td>תמונות, וידאו, PDF</td><td>הוכחה ויזואלית אמיתית</td></tr>
+            <tr><td>6. Publish</td><td>אימות ופרסום</td><td>ציות מלא למדיניות</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="rules">
+        <h2>כללי Fiverr שחייבים לזכור</h2>
+        <div class="two-col">
+          <div class="box">
+            <div class="label">Overview / Pricing / Description</div>
+            <ul>
+              <li>אפשר להציע עד 3 packages: Basic, Standard, Premium.</li>
+              <li>Fiverr מחייב אפשרות revisions.</li>
+              <li>המחירים הם ב-USD.</li>
+              <li>התיאור עד 1,200 תווים.</li>
+              <li>אפשר עד 10 FAQ.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <div class="label">Gallery / Media</div>
+            <ul>
+              <li>לפחות תמונה אחת ועד 3.</li>
+              <li>גודל מומלץ 1280×769, מינימום 712×430.</li>
+              <li>וידאו: עד 75 שניות, מתחת 50MB, mp4/AVI, landscape.</li>
+              <li>עד 2 קובצי PDF, ורק 3 העמודים הראשונים מוצגים.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="warn">
+          שינויים משמעותיים בכותרת, קטגוריה או תמחור יכולים לשלוח את הגיג לבדיקה מחדש. אם אתה רוצה להציע שירות חדש מהותית, עדיף לפתוח גיג חדש.
+        </div>
+      </section>
+
+      
+    <section class="card" id="gig1">
+      <div class="gig-head">
+        <div>
+          <div class="tagline">Gig 1</div>
+          <h2>React + TypeScript Web App</h2>
+          <p>הגיג הראשי. הכי כללי-ממוקד עבור אפליקציות פרונטאנד מודרניות.</p>
+        </div>
+      </div>
+
+      <h3>Overview</h3>
+      <div class="two-col">
+        <div class="box"><div class="label">Gig Title</div><div class="big">I will build your React TypeScript web application</div></div>
+        <div class="box"><div class="label">Category / Service</div><div>Programming &amp; Tech → Web Development<br>Custom Websites</div></div>
+      </div>
+      <div class="meta-grid"><div class='meta'><div class='meta-k'>Website type</div><div class='meta-v'>SaaS, Web app</div></div><div class='meta'><div class='meta-k'>Programming languages</div><div class='meta-v'>JavaScript, TypeScript, React, HTML &amp; CSS, Tailwind CSS</div></div><div class='meta'><div class='meta-k'>Website features</div><div class='meta-v'>User Authentication, Dashboard, Analytics, Forms, Admin Panel</div></div></div>
+      <div class="box"><div class="label">Search Tags</div><div class="chips"><span>react</span><span>typescript</span><span>reactjs</span><span>react developer</span><span>frontend development</span></div></div>
+
+      <h3>Pricing</h3>
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Title</th><th>Description</th><th>Price</th><th>Delivery</th><th>Revisions</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic</td><td>Starter component</td><td>One React TypeScript component or feature with clean source code</td><td>$50</td><td>3 days</td><td>2</td><td>1 component, source code, responsive</td></tr>
+<tr><td>Standard</td><td>Small React app</td><td>Up to 5 screens with state management and API integration</td><td>$175</td><td>8 days</td><td>3</td><td>5 screens, state mgmt, API integration</td></tr>
+<tr><td>Premium</td><td>Full React app</td><td>Complete app architecture with auth, deployment, and setup notes</td><td>$380</td><td>16 days</td><td>5</td><td>Full architecture, auth, deployment</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col">
+        <div class="box">
+          <div class="label">What is not included by default</div>
+          <ul>
+            <li>Backend services unless stated in scope.</li>
+            <li>Paid third-party subscriptions or hosting fees unless agreed.</li>
+            <li>Copywriting or brand strategy unless explicitly added.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="label">Useful extras</div>
+          <ul><li>Unit tests with Vitest</li><li>E2E tests with Playwright</li><li>Deploy to Vercel or Netlify</li><li>Extra screen or feature</li></ul>
+        </div>
+      </div>
+
+      <h3>Description</h3>
+      <div class="desc">Need a clean React + TypeScript frontend that is actually maintainable?<br><br>I build production-ready React applications, features, dashboards, and UI flows with a strong focus on readable code, type safety, and clear structure.<br><br>What you get:<br>• React + TypeScript components, pages, or full app screens<br>• Clean state management: Redux Toolkit, Zustand, or Context<br>• Responsive UI with Tailwind CSS, shadcn/ui, Ant Design, or your design system<br>• REST or GraphQL API integration<br>• Organized folder structure, reusable components, and setup notes<br><br>Best for SaaS apps, dashboards, MVPs, client portals, and existing React apps that need a solid frontend developer.<br><br>Message me before ordering so I can confirm scope, timeline, and the right package.</div>
+
+      <h3>FAQ</h3>
+      <div class='qa'><div class='q'>What do you need from me to start?</div><div class='a'>A short project brief, any design files or reference links, and backend API details if applicable.</div></div><div class='qa'><div class='q'>Can you work with my existing React codebase?</div><div class='a'>Yes. I can add features, refactor, or extend an existing repo.</div></div><div class='qa'><div class='q'>Do you use TypeScript strictly?</div><div class='a'>Yes. I keep the code typed and maintainable.</div></div><div class='qa'><div class='q'>Can you connect to my backend API?</div><div class='a'>Yes. I can integrate REST or GraphQL APIs.</div></div><div class='qa'><div class='q'>What is included in each package?</div><div class='a'>Starter = one focused feature. Standard = a small app. Premium = a fuller architecture with deployment notes.</div></div>
+
+      <h3>Requirements</h3>
+      <ul class="reqs"><li><strong>Required:</strong> Describe your app: what does it do, who uses it, and what is the main goal?</li><li><strong>Required:</strong> Do you have designs or references? (Figma, wireframes, screenshots, or a reference site)</li><li><strong>Optional:</strong> What backend/API will the frontend connect to?</li><li><strong>Optional:</strong> Preferred UI library: Tailwind CSS / shadcn/ui / Ant Design / Material UI / none?</li><li><strong>Optional:</strong> Is this a new project or an existing codebase? Share the repo if it already exists.</li></ul>
+
+      <h3>Gallery</h3>
+      <ul class="gallery"><li>App UI screenshot on laptop mockup</li><li>Code quality close-up with a clean React component</li><li>Before/After: messy JS → clean TypeScript</li></ul>
+    </section>
+    
+    <section class="card" id="gig2">
+      <div class="gig-head">
+        <div>
+          <div class="tagline">Gig 2</div>
+          <h2>Next.js Website / Web App</h2>
+          <p>מתאים לאתרים מהירים, SEO, ומבני תוכן נקיים.</p>
+        </div>
+      </div>
+
+      <h3>Overview</h3>
+      <div class="two-col">
+        <div class="box"><div class="label">Gig Title</div><div class="big">I will build your fast Next.js website</div></div>
+        <div class="box"><div class="label">Category / Service</div><div>Programming &amp; Tech → Web Development<br>Custom Websites</div></div>
+      </div>
+      <div class="meta-grid"><div class='meta'><div class='meta-k'>Website type</div><div class='meta-v'>Business, SaaS, Landing page</div></div><div class='meta'><div class='meta-k'>Programming languages</div><div class='meta-v'>JavaScript, TypeScript, React, HTML &amp; CSS, Tailwind CSS</div></div><div class='meta'><div class='meta-k'>Website features</div><div class='meta-v'>Landing page, Blog, Forms, Marketing, Analytics, Newsletter</div></div></div>
+      <div class="box"><div class="label">Search Tags</div><div class="chips"><span>nextjs</span><span>next js</span><span>react</span><span>typescript</span><span>website development</span></div></div>
+
+      <h3>Pricing</h3>
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Title</th><th>Description</th><th>Price</th><th>Delivery</th><th>Revisions</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic</td><td>Next landing page</td><td>One fast responsive Next.js landing page with SEO basics</td><td>$75</td><td>4 days</td><td>2</td><td>1 page, metadata, mobile-ready</td></tr>
+<tr><td>Standard</td><td>Business website</td><td>Up to 6 pages with SEO, blog option, and Vercel deployment</td><td>$220</td><td>9 days</td><td>3</td><td>Up to 6 pages, SEO, deployment</td></tr>
+<tr><td>Premium</td><td>Next web app</td><td>Full Next.js web app with auth, API routes, CMS, and performance pass</td><td>$500</td><td>18 days</td><td>5</td><td>Auth, API routes, CMS, performance</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col">
+        <div class="box">
+          <div class="label">What is not included by default</div>
+          <ul>
+            <li>Backend services unless stated in scope.</li>
+            <li>Paid third-party subscriptions or hosting fees unless agreed.</li>
+            <li>Copywriting or brand strategy unless explicitly added.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="label">Useful extras</div>
+          <ul><li>CMS integration (Sanity / Contentful)</li><li>Auth system (NextAuth.js)</li><li>Contact form with email</li><li>Extra page</li></ul>
+        </div>
+      </div>
+
+      <h3>Description</h3>
+      <div class="desc">Need a fast, modern Next.js website or web app?<br><br>I build Next.js sites that are clean, responsive, SEO-ready, and easy to maintain. The goal is simple: a site that loads quickly, looks professional on every device, and is structured correctly for search engines.<br><br>What you get:<br>• Next.js App Router + TypeScript<br>• SEO setup: metadata, Open Graph, sitemap, robots.txt<br>• Responsive Tailwind CSS UI<br>• Performance-focused build with Core Web Vitals in mind<br>• Vercel deployment support<br><br>Great for landing pages, business websites, SaaS marketing sites, blogs, and MVP web apps.<br><br>Message me with your pages, design, and features so I can recommend the right package.</div>
+
+      <h3>FAQ</h3>
+      <div class='qa'><div class='q'>Will it rank on Google?</div><div class='a'>I cannot guarantee rankings, but I build the technical SEO foundation.</div></div><div class='qa'><div class='q'>Can you add a CMS so I can edit content?</div><div class='a'>Yes. Sanity or Contentful can be added as an extra.</div></div><div class='qa'><div class='q'>Do you support Next.js App Router?</div><div class='a'>Yes. I use the current App Router by default.</div></div><div class='qa'><div class='q'>Can you deploy for me?</div><div class='a'>Yes. Vercel deployment can be included.</div></div><div class='qa'><div class='q'>Can you add a contact form?</div><div class='a'>Yes. A contact form with email delivery can be added.</div></div>
+
+      <h3>Requirements</h3>
+      <ul class="reqs"><li><strong>Required:</strong> What pages does your site need?</li><li><strong>Optional:</strong> Do you have designs or references?</li><li><strong>Optional:</strong> Do you need a CMS for content editing?</li><li><strong>Optional:</strong> Do you need authentication or login?</li><li><strong>Optional:</strong> Preferred deployment: Vercel / Netlify / your own hosting?</li></ul>
+
+      <h3>Gallery</h3>
+      <ul class="gallery"><li>Clean homepage on laptop with SEO/performance cards</li><li>Responsive mobile/tablet/desktop mockup</li><li>VS Code screenshot + performance metric graphic</li></ul>
+    </section>
+    
+    <section class="card" id="gig3">
+      <div class="gig-head">
+        <div>
+          <div class="tagline">Gig 3</div>
+          <h2>Real-Time App — WebSocket / Socket.io</h2>
+          <p>נישה חזקה לריל-טיים, עם ניסיון פרודקשן אמיתי.</p>
+        </div>
+      </div>
+
+      <h3>Overview</h3>
+      <div class="two-col">
+        <div class="box"><div class="label">Gig Title</div><div class="big">I will build a real-time React app</div></div>
+        <div class="box"><div class="label">Category / Service</div><div>Programming &amp; Tech → Web Development<br>Custom Websites</div></div>
+      </div>
+      <div class="meta-grid"><div class='meta'><div class='meta-k'>Website type</div><div class='meta-v'>SaaS, Web app</div></div><div class='meta'><div class='meta-k'>Programming languages</div><div class='meta-v'>JavaScript, TypeScript, React, Node.js, HTML &amp; CSS</div></div><div class='meta'><div class='meta-k'>Website features</div><div class='meta-v'>Chat, User Authentication, Dashboard, Analytics, Forms</div></div></div>
+      <div class="box"><div class="label">Search Tags</div><div class="chips"><span>websocket</span><span>socket.io</span><span>real-time</span><span>nodejs</span><span>react</span></div></div>
+
+      <h3>Pricing</h3>
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Title</th><th>Description</th><th>Price</th><th>Delivery</th><th>Revisions</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic</td><td>Realtime feature</td><td>Add one Socket.io realtime feature to an existing React app</td><td>$100</td><td>5 days</td><td>2</td><td>1 event type, rooms, reconnection</td></tr>
+<tr><td>Standard</td><td>Chat MVP</td><td>Build a realtime chat MVP with rooms, presence, and history</td><td>$320</td><td>11 days</td><td>3</td><td>Chat rooms, online status, history</td></tr>
+<tr><td>Premium</td><td>Live platform</td><td>Build a full realtime platform with rooms, dashboards, and collaboration</td><td>$650</td><td>21 days</td><td>5</td><td>Live dashboards, multi-room, collaboration</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col">
+        <div class="box">
+          <div class="label">What is not included by default</div>
+          <ul>
+            <li>Backend services unless stated in scope.</li>
+            <li>Paid third-party subscriptions or hosting fees unless agreed.</li>
+            <li>Copywriting or brand strategy unless explicitly added.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="label">Useful extras</div>
+          <ul><li>Presence indicator</li><li>Unread counts</li><li>Message history persistence</li><li>Extra realtime event type</li></ul>
+        </div>
+      </div>
+
+      <h3>Description</h3>
+      <div class="desc">Need real-time features in your product?<br><br>I build realtime React and Node.js experiences using Socket.io and event-driven architecture. The focus is stable syncing, clear state handling, and a smooth user experience.<br><br>What you get:<br>• Realtime UI in React<br>• Socket.io integration<br>• Rooms, presence, notifications, and live updates<br>• Clean event handling and reconnection logic<br>• API and backend integration notes<br><br>Best for chat products, collaboration tools, live dashboards, support tools, and internal SaaS apps.<br><br>Message me first so I can define the scope correctly.</div>
+
+      <h3>FAQ</h3>
+      <div class='qa'><div class='q'>Do you build the backend too?</div><div class='a'>I can work on the realtime frontend and the Node.js integration, depending on scope.</div></div><div class='qa'><div class='q'>Can you add chat rooms and presence?</div><div class='a'>Yes. Those are common features in this package.</div></div><div class='qa'><div class='q'>Can you persist messages in a database?</div><div class='a'>Yes, if that is included in the scope.</div></div><div class='qa'><div class='q'>What if I already have some code?</div><div class='a'>I can extend an existing codebase.</div></div><div class='qa'><div class='q'>Is this suitable for collaboration apps?</div><div class='a'>Yes. That is one of the best use cases.</div></div>
+
+      <h3>Requirements</h3>
+      <ul class="reqs"><li><strong>Required:</strong> What realtime behavior do you need?</li><li><strong>Required:</strong> Do you have a backend already?</li><li><strong>Optional:</strong> Do you need chat, presence, notifications, or live dashboards?</li><li><strong>Optional:</strong> Do you need database persistence?</li><li><strong>Optional:</strong> Share a repo or API docs if available.</li></ul>
+
+      <h3>Gallery</h3>
+      <ul class="gallery"><li>Chat UI with presence indicators</li><li>Live dashboard with realtime cards</li><li>Socket.io event flow diagram</li></ul>
+    </section>
+    
+    <section class="card" id="gig4">
+      <div class="gig-head">
+        <div>
+          <div class="tagline">Gig 4</div>
+          <h2>Admin Dashboard / SaaS UI</h2>
+          <p>ממוקד לדשבורדים, אזורי ניהול, וממשקי SaaS.</p>
+        </div>
+      </div>
+
+      <h3>Overview</h3>
+      <div class="two-col">
+        <div class="box"><div class="label">Gig Title</div><div class="big">I will build an admin dashboard for your SaaS</div></div>
+        <div class="box"><div class="label">Category / Service</div><div>Programming &amp; Tech → Web Development<br>Custom Websites</div></div>
+      </div>
+      <div class="meta-grid"><div class='meta'><div class='meta-k'>Website type</div><div class='meta-v'>SaaS, Dashboard, Admin panel</div></div><div class='meta'><div class='meta-k'>Programming languages</div><div class='meta-v'>JavaScript, TypeScript, React, HTML &amp; CSS, Tailwind CSS</div></div><div class='meta'><div class='meta-k'>Website features</div><div class='meta-v'>Dashboard, Charts, Tables, CRUD, Admin Panel, User Authentication</div></div></div>
+      <div class="box"><div class="label">Search Tags</div><div class="chips"><span>admin dashboard</span><span>saas ui</span><span>react dashboard</span><span>frontend development</span><span>ui design</span></div></div>
+
+      <h3>Pricing</h3>
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Title</th><th>Description</th><th>Price</th><th>Delivery</th><th>Revisions</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic</td><td>Dashboard screen</td><td>One dashboard screen with layout and reusable components</td><td>$120</td><td>4 days</td><td>2</td><td>1 screen, responsive layout</td></tr>
+<tr><td>Standard</td><td>Admin module</td><td>A small admin area with table views, forms, and charts</td><td>$260</td><td>9 days</td><td>3</td><td>Tables, charts, forms</td></tr>
+<tr><td>Premium</td><td>Full SaaS UI</td><td>Complete admin UI with role views, navigation, and polished flow</td><td>$560</td><td>18 days</td><td>5</td><td>Full navigation, role views, polish</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col">
+        <div class="box">
+          <div class="label">What is not included by default</div>
+          <ul>
+            <li>Backend services unless stated in scope.</li>
+            <li>Paid third-party subscriptions or hosting fees unless agreed.</li>
+            <li>Copywriting or brand strategy unless explicitly added.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="label">Useful extras</div>
+          <ul><li>Table filters</li><li>Advanced chart widgets</li><li>Export button</li><li>Sidebar navigation system</li></ul>
+        </div>
+      </div>
+
+      <h3>Description</h3>
+      <div class="desc">Need a clean admin dashboard or SaaS interface?<br><br>I build practical dashboards and admin panels that are easy to navigate, easy to extend, and simple for teams to use.<br><br>What you get:<br>• React dashboard UI<br>• Tables, filters, charts, and forms<br>• Reusable components and layout structure<br>• Mobile-responsive admin screens<br>• Clean handoff for backend integration<br><br>Great for SaaS products, internal tools, analytics panels, operations tools, and client portals.<br><br>Message me with your roles, flows, and design references.</div>
+
+      <h3>FAQ</h3>
+      <div class='qa'><div class='q'>Can you work with my backend?</div><div class='a'>Yes. I can connect the UI to your existing backend.</div></div><div class='qa'><div class='q'>Can you build charts and tables?</div><div class='a'>Yes. That is part of the core dashboard scope.</div></div><div class='qa'><div class='q'>Can you make it responsive?</div><div class='a'>Yes. Responsive behavior is included.</div></div><div class='qa'><div class='q'>Can you use my design system?</div><div class='a'>Yes, if you have one.</div></div><div class='qa'><div class='q'>Can you add role-based views?</div><div class='a'>Yes. Role-based UI is available in the premium scope.</div></div>
+
+      <h3>Requirements</h3>
+      <ul class="reqs"><li><strong>Required:</strong> What does the dashboard need to manage?</li><li><strong>Required:</strong> What roles or user types will use it?</li><li><strong>Optional:</strong> Do you have a design system or Figma file?</li><li><strong>Optional:</strong> Do you need charts, tables, forms, or CRUD flows?</li><li><strong>Optional:</strong> Do you already have backend endpoints?</li></ul>
+
+      <h3>Gallery</h3>
+      <ul class="gallery"><li>Clean admin dashboard with chart widgets</li><li>Table and form management screen</li><li>Sidebar navigation and role views</li></ul>
+    </section>
+    
+    <section class="card" id="gig5">
+      <div class="gig-head">
+        <div>
+          <div class="tagline">Gig 5</div>
+          <h2>JWT Authentication + RBAC</h2>
+          <p>למוצרים שצריכים הרשאות, התחברות, וניהול משתמשים מסודר.</p>
+        </div>
+      </div>
+
+      <h3>Overview</h3>
+      <div class="two-col">
+        <div class="box"><div class="label">Gig Title</div><div class="big">I will build secure JWT auth and RBAC</div></div>
+        <div class="box"><div class="label">Category / Service</div><div>Programming &amp; Tech → Web Development<br>Custom Websites</div></div>
+      </div>
+      <div class="meta-grid"><div class='meta'><div class='meta-k'>Website type</div><div class='meta-v'>SaaS, Web app, Admin panel</div></div><div class='meta'><div class='meta-k'>Programming languages</div><div class='meta-v'>JavaScript, TypeScript, React, Node.js, HTML &amp; CSS</div></div><div class='meta'><div class='meta-k'>Website features</div><div class='meta-v'>User Authentication, Admin Panel, Forms, Dashboard, CRM</div></div></div>
+      <div class="box"><div class="label">Search Tags</div><div class="chips"><span>jwt auth</span><span>rbac</span><span>authentication</span><span>react developer</span><span>nodejs</span></div></div>
+
+      <h3>Pricing</h3>
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Title</th><th>Description</th><th>Price</th><th>Delivery</th><th>Revisions</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic</td><td>Login flow</td><td>Build a login and logout flow with secure state handling</td><td>$110</td><td>4 days</td><td>2</td><td>Login/logout, protected route</td></tr>
+<tr><td>Standard</td><td>Auth module</td><td>Add JWT auth with registration, token refresh, and roles</td><td>$260</td><td>9 days</td><td>3</td><td>Registration, token refresh, roles</td></tr>
+<tr><td>Premium</td><td>RBAC system</td><td>Full auth system with roles, permissions, and protected sections</td><td>$520</td><td>17 days</td><td>5</td><td>Roles, permissions, protected sections</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col">
+        <div class="box">
+          <div class="label">What is not included by default</div>
+          <ul>
+            <li>Backend services unless stated in scope.</li>
+            <li>Paid third-party subscriptions or hosting fees unless agreed.</li>
+            <li>Copywriting or brand strategy unless explicitly added.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="label">Useful extras</div>
+          <ul><li>Password reset flow</li><li>Email verification</li><li>Role management UI</li><li>Remember me session</li></ul>
+        </div>
+      </div>
+
+      <h3>Description</h3>
+      <div class="desc">Need authentication or role-based access in your app?<br><br>I build secure login systems with JWT and role-based access control (RBAC) for React and Node.js products.<br><br>What you get:<br>• Login, signup, logout, and protected routes<br>• JWT-based session flow<br>• Role and permission checks<br>• Admin / user separation<br>• Clean integration notes for frontend and backend<br><br>Best for SaaS products, dashboards, internal tools, and apps that need access control.<br><br>Message me first so I can confirm your stack and security expectations.</div>
+
+      <h3>FAQ</h3>
+      <div class='qa'><div class='q'>Can you use my current backend?</div><div class='a'>Yes. I can integrate with an existing backend.</div></div><div class='qa'><div class='q'>Do you support role-based access?</div><div class='a'>Yes. RBAC is part of the premium scope.</div></div><div class='qa'><div class='q'>Can you add password reset or email verification?</div><div class='a'>Yes. Those can be added as extras.</div></div><div class='qa'><div class='q'>Is this only frontend?</div><div class='a'>It can be frontend-only or include backend integration, depending on scope.</div></div><div class='qa'><div class='q'>Can you protect routes?</div><div class='a'>Yes. Protected routes are included.</div></div>
+
+      <h3>Requirements</h3>
+      <ul class="reqs"><li><strong>Required:</strong> What auth flow do you need?</li><li><strong>Required:</strong> What roles or permissions should exist?</li><li><strong>Optional:</strong> Do you have API endpoints already?</li><li><strong>Optional:</strong> Do you need password reset or email verification?</li><li><strong>Optional:</strong> Do you need admin-only sections?</li></ul>
+
+      <h3>Gallery</h3>
+      <ul class="gallery"><li>Login and signup screen mockup</li><li>Protected dashboard with role-based views</li><li>Auth flow diagram</li></ul>
+    </section>
+    
+    <section class="card" id="gig6">
+      <div class="gig-head">
+        <div>
+          <div class="tagline">Gig 6</div>
+          <h2>RTL עברית / ערבית — React</h2>
+          <p>מכוון לשוק RTL, תרגום, ושדרוג אתרים קיימים או בנייה מאפס.</p>
+        </div>
+      </div>
+
+      <h3>Overview</h3>
+      <div class="two-col">
+        <div class="box"><div class="label">Gig Title</div><div class="big">I will build your React website in Hebrew or Arabic RTL</div></div>
+        <div class="box"><div class="label">Category / Service</div><div>Programming &amp; Tech → Web Development<br>Custom Websites</div></div>
+      </div>
+      <div class="meta-grid"><div class='meta'><div class='meta-k'>Website type</div><div class='meta-v'>Business, SaaS, Landing page</div></div><div class='meta'><div class='meta-k'>Programming languages</div><div class='meta-v'>JavaScript, TypeScript, React, HTML &amp; CSS, Tailwind CSS</div></div><div class='meta'><div class='meta-k'>Website features</div><div class='meta-v'>RTL layout, Language switcher, Forms, Dashboard, User Authentication</div></div></div>
+      <div class="box"><div class="label">Search Tags</div><div class="chips"><span>rtl</span><span>hebrew website</span><span>arabic website</span><span>react</span><span>language switcher</span></div></div>
+
+      <h3>Pricing</h3>
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Title</th><th>Description</th><th>Price</th><th>Delivery</th><th>Revisions</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic</td><td>RTL section</td><td>Convert one section or page to RTL with clean alignment</td><td>$90</td><td>3 days</td><td>2</td><td>1 page/section RTL conversion</td></tr>
+<tr><td>Standard</td><td>RTL website</td><td>Build a multi-page Hebrew or Arabic RTL React site</td><td>$240</td><td>8 days</td><td>3</td><td>Multi-page RTL site</td></tr>
+<tr><td>Premium</td><td>Bilingual app</td><td>Full bilingual RTL app with language switcher and translation flow</td><td>$520</td><td>16 days</td><td>5</td><td>Bilingual flow, switcher, polish</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col">
+        <div class="box">
+          <div class="label">What is not included by default</div>
+          <ul>
+            <li>Backend services unless stated in scope.</li>
+            <li>Paid third-party subscriptions or hosting fees unless agreed.</li>
+            <li>Copywriting or brand strategy unless explicitly added.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="label">Useful extras</div>
+          <ul><li>Language switcher</li><li>Hebrew content placement</li><li>Arabic content placement</li><li>RTL QA pass</li></ul>
+        </div>
+      </div>
+
+      <h3>Description</h3>
+      <div class="desc">Need a React website that works properly in Hebrew or Arabic?<br><br>I build RTL interfaces that feel native, readable, and structured correctly from right to left.<br><br>What you get:<br>• RTL layout and spacing fixes<br>• Hebrew or Arabic interface support<br>• Language switcher if needed<br>• Responsive React implementation<br>• Clean text flow, alignment, and visual hierarchy<br><br>Great for local businesses, SaaS products, and apps that need Hebrew or Arabic support.<br><br>Message me first if you have an existing site so I can confirm whether this is a new RTL build or a fix to an existing one.</div>
+
+      <h3>FAQ</h3>
+      <div class='qa'><div class='q'>Do you build RTL from scratch or fix existing sites?</div><div class='a'>Both. I can build a new RTL site or fix an existing one.</div></div><div class='qa'><div class='q'>Can you add a language switcher?</div><div class='a'>Yes. That can be included in the package or as an extra.</div></div><div class='qa'><div class='q'>Do you need translations ready?</div><div class='a'>Preferred, yes. If not, we can define the text flow first.</div></div><div class='qa'><div class='q'>Can you work with Hebrew and Arabic together?</div><div class='a'>Yes. A bilingual setup is possible.</div></div><div class='qa'><div class='q'>Will the layout be responsive?</div><div class='a'>Yes. Responsive RTL behavior is included.</div></div>
+
+      <h3>Requirements</h3>
+      <ul class="reqs"><li><strong>Required:</strong> Which language(s) do you need? (Hebrew / Arabic / both)</li><li><strong>Required:</strong> New RTL build or fixing an existing site?</li><li><strong>Required:</strong> What is your tech stack? (React / Next.js / CSS framework)</li><li><strong>Optional:</strong> Do you need a language switcher?</li><li><strong>Optional:</strong> Do you already have Hebrew/Arabic translations ready?</li></ul>
+
+      <h3>Gallery</h3>
+      <ul class="gallery"><li>RTL homepage on desktop and mobile</li><li>Before/After LTR to RTL comparison</li><li>Language switcher and typography sample</li></ul>
+    </section>
+    
+    <section class="card" id="gig7">
+      <div class="gig-head">
+        <div>
+          <div class="tagline">Gig 7</div>
+          <h2>React Performance Optimization</h2>
+          <p>עבור פרויקטים קיימים שצריכים מהירות, קלות, וסידור קוד.</p>
+        </div>
+      </div>
+
+      <h3>Overview</h3>
+      <div class="two-col">
+        <div class="box"><div class="label">Gig Title</div><div class="big">I will optimize your React app performance</div></div>
+        <div class="box"><div class="label">Category / Service</div><div>Programming &amp; Tech → Web Development<br>Website Optimization</div></div>
+      </div>
+      <div class="meta-grid"><div class='meta'><div class='meta-k'>Website type</div><div class='meta-v'>Existing website, SaaS, Web app</div></div><div class='meta'><div class='meta-k'>Programming languages</div><div class='meta-v'>JavaScript, TypeScript, React, HTML &amp; CSS, Tailwind CSS</div></div><div class='meta'><div class='meta-k'>Website features</div><div class='meta-v'>Speed optimization, Performance, Responsive design, Dashboard, Forms</div></div></div>
+      <div class="box"><div class="label">Search Tags</div><div class="chips"><span>react performance</span><span>speed optimization</span><span>frontend development</span><span>reactjs</span><span>web performance</span></div></div>
+
+      <h3>Pricing</h3>
+      <table>
+        <thead>
+          <tr><th>Package</th><th>Title</th><th>Description</th><th>Price</th><th>Delivery</th><th>Revisions</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Basic</td><td>Performance audit</td><td>Audit one React app area and identify bottlenecks</td><td>$95</td><td>3 days</td><td>1</td><td>Audit, checklist, recommendations</td></tr>
+<tr><td>Standard</td><td>Optimization pass</td><td>Optimize the most important screens and reduce unnecessary renders</td><td>$240</td><td>7 days</td><td>3</td><td>Screen optimization, code cleanup</td></tr>
+<tr><td>Premium</td><td>Full optimization</td><td>Full performance pass with profiling, refactor, and handoff notes</td><td>$520</td><td>14 days</td><td>5</td><td>Profiling, refactor, handoff notes</td></tr>
+        </tbody>
+      </table>
+      <div class="two-col">
+        <div class="box">
+          <div class="label">What is not included by default</div>
+          <ul>
+            <li>Backend services unless stated in scope.</li>
+            <li>Paid third-party subscriptions or hosting fees unless agreed.</li>
+            <li>Copywriting or brand strategy unless explicitly added.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="label">Useful extras</div>
+          <ul><li>Bundle splitting</li><li>Image optimization pass</li><li>Memoization review</li><li>Bundle analysis report</li></ul>
+        </div>
+      </div>
+
+      <h3>Description</h3>
+      <div class="desc">Need your React app to feel faster and lighter?<br><br>I optimize React applications by finding bottlenecks, reducing unnecessary renders, cleaning component structure, and improving the overall user experience.<br><br>What you get:<br>• Performance audit and profiling<br>• Render optimization<br>• Bundle and component cleanup<br>• Practical fixes for slow screens<br>• Clear notes on what changed<br><br>Best for existing SaaS apps, dashboards, and product teams that want better speed without rewriting everything.<br><br>Message me first if you want me to evaluate the scope before you order.</div>
+
+      <h3>FAQ</h3>
+      <div class='qa'><div class='q'>Will you measure the bottlenecks first?</div><div class='a'>Yes. I start with profiling and a practical audit.</div></div><div class='qa'><div class='q'>Can you work on an existing codebase?</div><div class='a'>Yes. That is the main use case.</div></div><div class='qa'><div class='q'>Do you rewrite the app?</div><div class='a'>Usually no. I improve what is already there unless a rewrite is required.</div></div><div class='qa'><div class='q'>Can you reduce bundle size?</div><div class='a'>Yes. Bundle analysis can be included.</div></div><div class='qa'><div class='q'>Will you provide notes?</div><div class='a'>Yes. I provide a handoff summary of what changed.</div></div>
+
+      <h3>Requirements</h3>
+      <ul class="reqs"><li><strong>Required:</strong> What is slow: initial load, navigation, charts, forms, or rendering?</li><li><strong>Required:</strong> Share the repo or a live preview link.</li><li><strong>Optional:</strong> Do you have performance metrics or a Lighthouse report?</li><li><strong>Optional:</strong> Which screens are most important to optimize?</li><li><strong>Optional:</strong> Can I reproduce the issue locally?</li></ul>
+
+      <h3>Gallery</h3>
+      <ul class="gallery"><li>Performance dashboard with metrics</li><li>Before/After chart of speed improvement</li><li>React profiling or bundle analysis visual</li></ul>
+    </section>
+    
+
+      <section class="footer-card" id="final">
+        <h2>מה לעשות עכשיו</h2>
+        <div class="footer-grid">
+          <div class="box">
+            <div class="label">סדר עבודה מומלץ</div>
+            <ol>
+              <li>בחר גיג אחד להעלאה ראשונה.</li>
+              <li>מלא Overview לפי התבנית.</li>
+              <li>השלם Pricing, Description, FAQ, Requirements.</li>
+              <li>העלה תמונה ראשית אחת חזקה.</li>
+              <li>רק אחר כך עבור לגיג הבא.</li>
+            </ol>
+          </div>
+          <div class="box">
+            <div class="label">הערה פרקטית</div>
+            <p class="small">אם תרצה, אפשר גם להפוך את הקובץ הזה לקובץ עבודה יותר אגרסיבי: גרסת "מילוי מהיר" עם שדות מוכנים להעתקה ישירות לפיברר, בלי הסברים מסביב.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

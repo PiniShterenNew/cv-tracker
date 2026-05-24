@@ -9,6 +9,7 @@ export type SearchOptions = {
   location: string;
   workplace: Workplace;
   limit: number;
+  seniorityOverride?: Seniority;
 };
 
 export type SearchHistoryEntry = {
@@ -35,6 +36,7 @@ export type SearchHistoryEntry = {
     matched: number;
   };
   topJobs: MatchedJob[];
+  maybeJobs: MatchedJob[];
 };
 
 export type RerunPayload = {
@@ -63,6 +65,7 @@ function normalizeEntry(entry: SearchHistoryEntry): SearchHistoryEntry {
   return {
     ...entry,
     topJobs: (entry.topJobs ?? []).map(normalizeJob),
+    maybeJobs: (entry.maybeJobs ?? []).map(normalizeJob),
   };
 }
 
@@ -90,6 +93,7 @@ export function appendHistory(
   const trimmed = {
     ...entry,
     topJobs: entry.topJobs.slice(0, JOBS_PER_ENTRY),
+    maybeJobs: (entry.maybeJobs ?? []).slice(0, JOBS_PER_ENTRY),
   };
   const next = [trimmed, ...current].slice(0, HISTORY_MAX_ENTRIES);
   persist(next);

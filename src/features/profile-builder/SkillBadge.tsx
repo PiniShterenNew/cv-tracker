@@ -6,28 +6,28 @@ interface Props {
   skill: Skill;
 }
 
-function levelColor(score: number): string {
-  if (score >= 0.8) return "text-green-400 border-green-500/30 bg-green-500/10";
-  if (score >= 0.6) return "text-blue-400 border-blue-500/30 bg-blue-500/10";
-  if (score >= 0.4) return "text-yellow-400 border-yellow-500/30 bg-yellow-500/10";
-  return "text-slate-400 border-slate-500/30 bg-slate-500/10";
+function levelStyle(score: number): string {
+  if (score >= 0.8) return "bg-secondary-fixed/10 text-secondary border-secondary/20";
+  if (score >= 0.6) return "bg-primary-fixed/10 text-primary border-primary/20";
+  if (score >= 0.4) return "bg-surface-container-high text-on-surface-variant border-outline-variant";
+  return "bg-surface-container text-on-surface-variant border-outline-variant";
 }
 
 function levelLabel(score: number): string {
-  if (score >= 0.8) return "Expert";
-  if (score >= 0.6) return "Proficient";
-  if (score >= 0.4) return "Familiar";
-  return "Beginner";
+  if (score >= 0.8) return "מומחה";
+  if (score >= 0.6) return "מיומן";
+  if (score >= 0.4) return "מכיר";
+  return "מתחיל";
 }
 
 export default function SkillBadge({ skill }: Props) {
-  const colors = levelColor(skill.levelScore);
+  const style = levelStyle(skill.levelScore);
   return (
-    <div className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm ${colors}`}>
+    <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-metadata ${style}`}>
       <span className="font-medium">{skill.name}</span>
-      <span className="text-xs opacity-70">{levelLabel(skill.levelScore)}</span>
+      <span className="opacity-60">{levelLabel(skill.levelScore)}</span>
       {skill.years != null && (
-        <span className="text-xs opacity-50">{skill.years}y</span>
+        <span className="opacity-50">{skill.years}ש'</span>
       )}
     </div>
   );

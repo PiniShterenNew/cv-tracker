@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { AlertCircle, FileText, Loader2, Sparkles, UploadCloud } from "lucide-react";
 import type { CandidateProfile } from "@/lib/candidate-profile";
 
 type Status = "idle" | "extracting" | "building" | "error";
@@ -83,102 +82,78 @@ export default function CvUpload({ onSuccess }: Props) {
   const isWorking = status === "extracting" || status === "building";
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5" dir="rtl">
+    <div className="w-full" dir="rtl">
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         disabled={isWorking}
-        className={`
-          glass glass-hover flex min-h-80 w-full cursor-pointer flex-col items-center justify-center gap-6
-          rounded-lg p-10 text-center outline-none transition-all duration-200
-          focus-visible:ring-2 focus-visible:ring-green-500 disabled:cursor-wait
-          ${dragging ? "border-green-500/60 bg-green-500/5" : ""}
-          ${status === "error" ? "border-red-500/40" : ""}
-        `}
+        className={[
+          "w-full bg-surface-container-lowest border rounded-xl p-16 flex flex-col items-center justify-center gap-4 cursor-pointer transition-colors relative overflow-hidden group",
+          dragging ? "border-primary-container" : "border-outline-variant",
+          status === "error" ? "border-error/40" : "",
+        ].join(" ")}
+        style={{ boxShadow: "0 4px 12px rgba(6,78,59,0.04)" }}
       >
+        {/* hover overlay */}
+        <div className="absolute inset-0 bg-secondary-fixed/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+
         <input
           ref={inputRef}
           type="file"
           accept="application/pdf"
           className="hidden"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) handleFile(file);
-          }}
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
         />
 
         {isWorking ? (
           <>
-            <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-green-500/20 bg-green-500/10">
-              <Loader2 className="h-7 w-7 animate-spin text-green-400" />
+            <div className="w-16 h-16 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-container border border-outline-variant mb-2">
+              <span className="material-symbols-outlined text-4xl text-secondary animate-spin" style={{ animationDuration: "1s" }}>
+                progress_activity
+              </span>
             </div>
-            <div>
-              <p className="text-lg font-semibold text-white">
-                {status === "extracting" ? "קורא את קורות החיים" : "בונה פרופיל AI"}
-              </p>
-              <p className="mt-2 text-sm text-slate-400">
-                {status === "extracting"
-                  ? "מחלץ טקסט מה-PDF לפני שליחה לניתוח"
-                  : "מזהה תפקיד, כישורים, ניסיון ופערים"}
-              </p>
-            </div>
+            <h2 className="font-display text-h2 text-primary">
+              {status === "extracting" ? "קורא את קורות החיים" : "בונה פרופיל AI"}
+            </h2>
+            <p className="text-body-md text-on-surface-variant">
+              {status === "extracting"
+                ? "מחלץ טקסט מה-PDF לפני שליחה לניתוח"
+                : "מזהה תפקיד, כישורים, ניסיון ופערים"}
+            </p>
           </>
         ) : status === "error" ? (
           <>
-            <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-red-500/20 bg-red-500/10">
-              <AlertCircle className="h-7 w-7 text-red-300" />
+            <div className="w-16 h-16 rounded-lg bg-error-container flex items-center justify-center border border-error/20 mb-2">
+              <span className="material-symbols-outlined text-4xl text-error">error</span>
             </div>
-            <div>
-              <p className="font-semibold text-red-300">{error}</p>
-              <span
-                role="button"
-                tabIndex={0}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  retry();
-                }}
-                className="mt-3 inline-block text-sm text-slate-400 underline underline-offset-2 transition-colors hover:text-white"
-              >
-                נסה שוב
-              </span>
-            </div>
+            <p className="font-display text-h3 text-error">{error}</p>
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(e) => { e.stopPropagation(); retry(); }}
+              className="text-body-sm text-on-surface-variant underline underline-offset-2 hover:text-primary transition-colors"
+            >
+              נסה שוב
+            </span>
           </>
         ) : (
           <>
-            <div className="relative">
-              <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-green-500/20 bg-green-500/10">
-                <UploadCloud className="h-7 w-7 text-green-400" />
-              </div>
-              <div className="absolute -left-2 -top-2 flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-slate-900">
-                <Sparkles className="h-4 w-4 text-green-400" />
-              </div>
+            <div className="w-16 h-16 rounded-lg bg-surface-container-high flex items-center justify-center text-primary-container border border-outline-variant mb-2">
+              <span className="material-symbols-outlined text-4xl" style={{ fontVariationSettings: "'FILL' 0" }}>
+                upload_file
+              </span>
             </div>
-            <div>
-              <p className="text-xl font-semibold text-white">העלה קורות חיים</p>
-              <p className="mt-2 max-w-md text-sm leading-6 text-slate-400">
-                ננתח את ה-PDF, ניצור פרופיל מועמד שמור, ואז נעביר אותך למסך הראשי.
-              </p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {["PDF", "ניתוח AI", "פרופיל שמור"].map((tag) => (
-                <span key={tag} className="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
-                  {tag}
-                </span>
-              ))}
+            <h2 className="font-display text-h2 text-primary">גרור ושחרר קובץ PDF לכאן</h2>
+            <p className="text-body-md text-on-surface-variant">או לחץ לבחירת קובץ מהמחשב</p>
+            <div className="mt-2 bg-primary-container text-on-primary text-body-md py-3 px-8 rounded-lg hover:bg-surface-tint transition-colors">
+              בחר קובץ
             </div>
           </>
         )}
       </button>
-      <div className="flex items-center gap-2 text-xs text-slate-500">
-        <FileText className="h-3.5 w-3.5" />
-        הקובץ עצמו לא נשמר. הפרופיל והטקסט נשמרים מקומית בדפדפן.
-      </div>
     </div>
   );
 }
